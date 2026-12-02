@@ -1,0 +1,27 @@
+# Verification
+
+Use standard Go testing, table cases, JSON fuzz seeds and counted localhost HTTP
+requests. Normal tests require no credentials or external internet. The fixture
+owns its server context, counts actual incoming requests atomically, supports
+status/body/delay/drop scenarios and joins cancelled handlers on Close. Tests
+verify cancellation using observable channels and bounded waits. They close
+response bodies and idle client connections, then verify the listener is closed.
+No adapter, SSE parser or gateway runner is hidden in the test fixture.
+
+Run make help for command descriptions. make check runs formatting checks, vet,
+all tests, build and dependency verification. Race, coverage, security and fuzz
+are explicit separate commands. make smoke executes a counted localhost request.
+After toolchain preparation, GOPROXY=off GOSUMDB=off GOTOOLCHAIN=local makes offline
+operation explicit. A Linux network namespace or socket filtering can additionally
+restrict tests to loopback; evidence records whether this was actually executed.
+
+Useful fuzz campaign:
+
+```sh
+go test ./internal/config -run '^$' -fuzz FuzzParse -fuzztime 5s -parallel 2
+```
+
+Coverage is informational. Every test checks a specific contract; a percentage
+is not evidence of full security, interoperability or performance acceptance.
+GitHub Actions is prepared for the future repository and is not a recorded CI run.
+Laptop resource benchmarks and provider live smoke are outside F0 acceptance.

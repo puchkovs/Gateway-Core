@@ -1,0 +1,623 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "#/$defs/Config",
+  "$defs": {
+    "Config": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "api": {
+          "$ref": "#/$defs/Listener"
+        },
+        "management": {
+          "$ref": "#/$defs/Listener"
+        },
+        "request": {
+          "$ref": "#/$defs/Request"
+        },
+        "attempt": {
+          "$ref": "#/$defs/Attempt"
+        },
+        "transport": {
+          "$ref": "#/$defs/Transport"
+        },
+        "stream": {
+          "$ref": "#/$defs/Stream"
+        },
+        "response": {
+          "$ref": "#/$defs/Response"
+        },
+        "admission": {
+          "$ref": "#/$defs/Admission"
+        },
+        "limits": {
+          "$ref": "#/$defs/Limits"
+        },
+        "catalog": {
+          "$ref": "#/$defs/Catalog"
+        },
+        "policy": {
+          "$ref": "#/$defs/Policy"
+        },
+        "store": {
+          "$ref": "#/$defs/Store"
+        },
+        "shutdown": {
+          "$ref": "#/$defs/Shutdown"
+        },
+        "cache": {
+          "$ref": "#/$defs/Cache"
+        },
+        "retries": {
+          "$ref": "#/$defs/Retries"
+        },
+        "logging": {
+          "$ref": "#/$defs/Logging"
+        },
+        "secrets": {
+          "$ref": "#/$defs/Secrets"
+        },
+        "keys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Key"
+          }
+        },
+        "providers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Provider"
+          }
+        },
+        "deployments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Deployment"
+          }
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Alias"
+          }
+        }
+      },
+      "required": [
+        "schema_version"
+      ]
+    },
+    "Listener": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "listen": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "Logging": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "level": {
+          "type": "string",
+          "enum": [
+            "debug",
+            "info",
+            "warn",
+            "error"
+          ]
+        }
+      }
+    },
+    "SecretRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "env": {
+          "type": "string"
+        },
+        "file": {
+          "type": "string"
+        }
+      }
+    },
+    "Secrets": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "client_key_pepper": {
+          "$ref": "#/$defs/SecretRef"
+        }
+      }
+    },
+    "Key": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "tenant": {
+          "type": "string"
+        },
+        "hash": {
+          "type": "string"
+        },
+        "pepper_version": {
+          "type": "integer"
+        },
+        "allow_aliases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "tenant",
+        "hash",
+        "pepper_version",
+        "allow_aliases"
+      ]
+    },
+    "NetworkPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "allow_exact": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "Provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "adapter": {
+          "type": "string"
+        },
+        "base_url": {
+          "type": "string"
+        },
+        "network_policy": {
+          "$ref": "#/$defs/NetworkPolicy"
+        },
+        "credential": {
+          "$ref": "#/$defs/SecretRef"
+        }
+      },
+      "required": [
+        "id",
+        "adapter",
+        "base_url"
+      ]
+    },
+    "Deployment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "provider": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "output_cap_max": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "provider",
+        "model",
+        "capabilities",
+        "output_cap_max"
+      ]
+    },
+    "Target": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "deployment": {
+          "type": "string"
+        },
+        "priority": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "deployment"
+      ]
+    },
+    "Alias": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "integer"
+        },
+        "strategy": {
+          "type": "string"
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Target"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "strategy",
+        "targets"
+      ]
+    },
+    "Request": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "body_max_bytes": {
+          "type": "integer",
+          "default": 262144,
+          "minimum": 1,
+          "maximum": 262144
+        },
+        "headers_max_bytes": {
+          "type": "integer",
+          "default": 16384,
+          "minimum": 1,
+          "maximum": 16384
+        },
+        "json_max_depth": {
+          "type": "integer",
+          "default": 32,
+          "minimum": 1,
+          "maximum": 32
+        },
+        "header_timeout_ms": {
+          "type": "integer",
+          "default": 5000,
+          "minimum": 1,
+          "maximum": 120000
+        },
+        "body_timeout_ms": {
+          "type": "integer",
+          "default": 5000,
+          "minimum": 1,
+          "maximum": 120000
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "default": 60000,
+          "minimum": 100,
+          "maximum": 120000
+        },
+        "client_timeout_min_ms": {
+          "type": "integer",
+          "default": 100,
+          "minimum": 1,
+          "maximum": 120000
+        }
+      }
+    },
+    "Attempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "timeout_ms": {
+          "type": "integer",
+          "default": 45000,
+          "minimum": 1,
+          "maximum": 120000
+        }
+      }
+    },
+    "Transport": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "dial_timeout_ms": {
+          "type": "integer",
+          "default": 3000,
+          "minimum": 1,
+          "maximum": 120000
+        },
+        "tls_timeout_ms": {
+          "type": "integer",
+          "default": 3000,
+          "minimum": 1,
+          "maximum": 120000
+        },
+        "header_timeout_ms": {
+          "type": "integer",
+          "default": 15000,
+          "minimum": 1,
+          "maximum": 120000
+        }
+      }
+    },
+    "Stream": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "first_meaningful_ms": {
+          "type": "integer",
+          "default": 15000,
+          "minimum": 1,
+          "maximum": 120000
+        },
+        "idle_ms": {
+          "type": "integer",
+          "default": 15000,
+          "minimum": 1,
+          "maximum": 120000
+        },
+        "write_idle_ms": {
+          "type": "integer",
+          "default": 10000,
+          "minimum": 1,
+          "maximum": 120000
+        },
+        "usage_tail_ms": {
+          "type": "integer",
+          "default": 2000,
+          "minimum": 1,
+          "maximum": 120000
+        },
+        "line_max_bytes": {
+          "type": "integer",
+          "default": 65536,
+          "minimum": 1,
+          "maximum": 65536
+        },
+        "frame_max_bytes": {
+          "type": "integer",
+          "default": 262144,
+          "minimum": 1,
+          "maximum": 262144
+        },
+        "buffer_max_bytes": {
+          "type": "integer",
+          "default": 262144,
+          "minimum": 1,
+          "maximum": 262144
+        },
+        "queue_max_events": {
+          "type": "integer",
+          "default": 16,
+          "minimum": 1,
+          "maximum": 16
+        },
+        "queue_max_bytes": {
+          "type": "integer",
+          "default": 262144,
+          "minimum": 1,
+          "maximum": 262144
+        }
+      }
+    },
+    "Response": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "nonstream_max_bytes": {
+          "type": "integer",
+          "default": 1048576,
+          "minimum": 1,
+          "maximum": 1048576
+        }
+      }
+    },
+    "Admission": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "active_global": {
+          "type": "integer",
+          "default": 32,
+          "minimum": 1,
+          "maximum": 32
+        },
+        "per_deployment": {
+          "type": "integer",
+          "default": 8,
+          "minimum": 1,
+          "maximum": 8
+        },
+        "active_tenant": {
+          "type": "integer",
+          "default": 8,
+          "minimum": 1,
+          "maximum": 8
+        },
+        "header_slots": {
+          "type": "integer",
+          "default": 64,
+          "minimum": 1,
+          "maximum": 64
+        },
+        "queue_global": {
+          "type": "integer",
+          "default": 16,
+          "minimum": 0,
+          "maximum": 16
+        },
+        "queue_tenant": {
+          "type": "integer",
+          "default": 4,
+          "minimum": 0,
+          "maximum": 4
+        },
+        "queue_wait_ms": {
+          "type": "integer",
+          "default": 100,
+          "minimum": 1,
+          "maximum": 100
+        }
+      }
+    },
+    "Limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rpm_per_key": {
+          "type": "integer",
+          "default": 60,
+          "minimum": 1,
+          "maximum": 60
+        }
+      }
+    },
+    "Catalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_deployments": {
+          "type": "integer",
+          "default": 128,
+          "minimum": 1,
+          "maximum": 128
+        },
+        "max_aliases": {
+          "type": "integer",
+          "default": 128,
+          "minimum": 1,
+          "maximum": 128
+        }
+      }
+    },
+    "Policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_rules": {
+          "type": "integer",
+          "default": 64,
+          "minimum": 1,
+          "maximum": 64
+        },
+        "fallback_depth": {
+          "type": "integer",
+          "default": 8,
+          "minimum": 1,
+          "maximum": 8
+        }
+      }
+    },
+    "Store": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "writer_queue": {
+          "type": "integer",
+          "default": 64,
+          "minimum": 1,
+          "maximum": 64
+        },
+        "readers": {
+          "type": "integer",
+          "default": 4,
+          "minimum": 1,
+          "maximum": 4
+        },
+        "busy_timeout_ms": {
+          "type": "integer",
+          "default": 100,
+          "minimum": 1,
+          "maximum": 100
+        }
+      }
+    },
+    "Shutdown": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "drain_ms": {
+          "type": "integer",
+          "default": 30000,
+          "minimum": 1,
+          "maximum": 30000
+        },
+        "cleanup_ms": {
+          "type": "integer",
+          "default": 2000,
+          "minimum": 1,
+          "maximum": 2000
+        },
+        "total_ms": {
+          "type": "integer",
+          "default": 35000,
+          "minimum": 1,
+          "maximum": 35000
+        }
+      }
+    },
+    "Cache": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ttl_ms": {
+          "type": "integer",
+          "default": 60000,
+          "minimum": 1,
+          "maximum": 300000
+        },
+        "max_bytes": {
+          "type": "integer",
+          "default": 33554432,
+          "minimum": 1,
+          "maximum": 33554432
+        },
+        "enabled": {
+          "type": "boolean",
+          "const": false
+        }
+      }
+    },
+    "Retries": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_attempts": {
+          "type": "integer",
+          "default": 2,
+          "minimum": 1,
+          "maximum": 3
+        },
+        "replay_policy": {
+          "type": "string",
+          "enum": [
+            "safe_only"
+          ]
+        }
+      }
+    }
+  },
+  "description": "F0 structural Alpha configuration. Parser also enforces duplicates, byte/depth limits and cross-field contracts; this schema is not full FR-09 validation."
+}
