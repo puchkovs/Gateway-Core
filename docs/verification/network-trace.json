@@ -1,0 +1,19 @@
+{
+  "name": "network-trace",
+  "command": [
+    "strace",
+    "-f",
+    "-e",
+    "trace=network",
+    "-o",
+    "/workspace/scratch/cbee6c85627c/verification/network.trace",
+    "go",
+    "test",
+    "-count=1",
+    "./..."
+  ],
+  "exit_code": 1,
+  "seconds": 0.007,
+  "stdout": "",
+  "stderr": "strace: test_ptrace_get_syscall_info: PTRACE_TRACEME: Operation not permitted\nstrace: ptrace(PTRACE_TRACEME, ...): Operation not permitted\nstrace: PTRACE_SETOPTIONS: Operation not permitted\nstrace: cleanup: waitpid(-1, __WALL): No child processes\n"
+}

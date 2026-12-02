@@ -1,0 +1,11 @@
+{
+  "name": "verify",
+  "command": [
+    "make",
+    "verify"
+  ],
+  "exit_code": 0,
+  "seconds": 0.005,
+  "stdout": "go mod verify\nall modules verified\n",
+  "stderr": ""
+}

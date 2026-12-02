@@ -1,0 +1,12 @@
+{
+  "name": "preflight-status",
+  "command": [
+    "git",
+    "status",
+    "--porcelain"
+  ],
+  "exit_code": 0,
+  "seconds": 0.004,
+  "stdout": "",
+  "stderr": ""
+}

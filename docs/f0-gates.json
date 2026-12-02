@@ -1,0 +1,62 @@
+[
+  {
+    "gate": "spec-integrity",
+    "status": "PASS",
+    "evidence": "57 approved files verified; normative IDs/defaults and Alpha schemas reviewed"
+  },
+  {
+    "gate": "toolchain",
+    "status": "PASS",
+    "evidence": "Go1.27.4 archive checksum and executable verified; Debian13 remote environment, not laptop"
+  },
+  {
+    "gate": "config",
+    "status": "PASS",
+    "evidence": "Strict bounded exact-case JSON; catalog structural checks; domain validation pending"
+  },
+  {
+    "gate": "cli",
+    "status": "PASS",
+    "evidence": "Version/help/validate; real binary invalid input exit2 and precedence smoke"
+  },
+  {
+    "gate": "http-mock",
+    "status": "PASS",
+    "evidence": "Counted localhost body/status, cancellation, connection drop and listener cleanup"
+  },
+  {
+    "gate": "logging",
+    "status": "PASS",
+    "evidence": "JSON, levels, concurrent typed events; no arbitrary secret/content sink"
+  },
+  {
+    "gate": "tests",
+    "status": "PASS",
+    "evidence": "194 leaf cases, 202 passing test events, race and fuzz campaign"
+  },
+  {
+    "gate": "offline",
+    "status": "PASS",
+    "evidence": "Full suite in network namespace with only loopback and no external route"
+  },
+  {
+    "gate": "developer-commands",
+    "status": "PASS",
+    "evidence": "Every required Make target executed; isolated clean build recorded in final handoff"
+  },
+  {
+    "gate": "dependency-security",
+    "status": "PASS",
+    "evidence": "No runtime modules, verify, SBOM, licenses, govulncheck successful retry, Gitleaks"
+  },
+  {
+    "gate": "architecture-docs",
+    "status": "PASS",
+    "evidence": "Only project/standard imports; schemas/links/60 IDs and target versions checked"
+  },
+  {
+    "gate": "git-handoff",
+    "status": "PASS",
+    "evidence": "Source a841cd9 bundle cloned with matching HEAD; clean make check/smoke/clean passed. Final handoff bundle is independently rechecked in the external report."
+  }
+]

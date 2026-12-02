@@ -1,0 +1,12 @@
+{
+  "name": "sbom",
+  "command": [
+    "make",
+    "--silent",
+    "sbom"
+  ],
+  "exit_code": 0,
+  "seconds": 0.034,
+  "stdout": "{\n  \"bomFormat\": \"CycloneDX\",\n  \"specVersion\": \"1.6\",\n  \"version\": 1,\n  \"serialNumber\": \"urn:uuid:56af2965-cb0b-4e09-a24d-069840b976a9\",\n  \"metadata\": {\n    \"component\": {\n      \"type\": \"application\",\n      \"name\": \"github.com/puchkovs/gateway-core\",\n      \"version\": \"development\",\n      \"licenses\": [\n        {\n          \"license\": {\n            \"id\": \"MIT\"\n          }\n        }\n      ]\n    }\n  },\n  \"components\": [\n    {\n      \"type\": \"library\",\n      \"name\": \"Go standard library\",\n      \"version\": \"go1.27.4\",\n      \"licenses\": [\n        {\n          \"license\": {\n            \"id\": \"BSD-3-Clause\"\n          }\n        }\n      ]\n    }\n  ]\n}\n",
+  "stderr": ""
+}

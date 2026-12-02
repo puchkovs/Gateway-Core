@@ -1,0 +1,12 @@
+{
+  "name": "git-integrity",
+  "command": [
+    "git",
+    "fsck",
+    "--full"
+  ],
+  "exit_code": 0,
+  "seconds": 0.011,
+  "stdout": "",
+  "stderr": ""
+}

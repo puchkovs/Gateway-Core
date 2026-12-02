@@ -1,0 +1,13 @@
+{
+  "name": "network-denied",
+  "command": [
+    "unshare",
+    "-Urn",
+    "python3",
+    "scripts/offline_test.py"
+  ],
+  "exit_code": 0,
+  "seconds": 0.469,
+  "stdout": "External route absent; running tests with loopback only\n?   \tgithub.com/puchkovs/gateway-core/cmd/gatewaycore\t[no test files]\nok  \tgithub.com/puchkovs/gateway-core/internal/cli\t0.005s\nok  \tgithub.com/puchkovs/gateway-core/internal/config\t0.056s\nok  \tgithub.com/puchkovs/gateway-core/internal/telemetry\t0.004s\nok  \tgithub.com/puchkovs/gateway-core/internal/testsupport\t0.028s\n",
+  "stderr": ""
+}

@@ -1,0 +1,14 @@
+{
+  "name": "config-smoke",
+  "command": [
+    "bin/gatewaycore",
+    "config",
+    "validate",
+    "--config",
+    "examples/f0.json"
+  ],
+  "exit_code": 0,
+  "seconds": 0.002,
+  "stdout": "configuration valid (F0 structural Alpha profile; domain checks pending)\n",
+  "stderr": ""
+}

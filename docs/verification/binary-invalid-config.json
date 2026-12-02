@@ -1,0 +1,14 @@
+{
+  "name": "binary-invalid-config",
+  "command": [
+    "bin/gatewaycore",
+    "config",
+    "validate",
+    "--config",
+    "/nonexistent/secret-canary"
+  ],
+  "exit_code": 2,
+  "seconds": 0.004,
+  "stdout": "",
+  "stderr": "configuration: open_failed\n"
+}

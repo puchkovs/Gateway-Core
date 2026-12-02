@@ -1,0 +1,13 @@
+{
+  "name": "preflight-clone",
+  "command": [
+    "git",
+    "clone",
+    "/workspace/scratch/cbee6c85627c/preflight/foundation.bundle",
+    "/workspace/scratch/cbee6c85627c/preflight/restored"
+  ],
+  "exit_code": 0,
+  "seconds": 0.022,
+  "stdout": "",
+  "stderr": "Cloning into '/workspace/scratch/cbee6c85627c/preflight/restored'...\n"
+}

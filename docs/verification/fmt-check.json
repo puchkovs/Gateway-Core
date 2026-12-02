@@ -1,0 +1,11 @@
+{
+  "name": "fmt-check",
+  "command": [
+    "make",
+    "fmt-check"
+  ],
+  "exit_code": 0,
+  "seconds": 0.009,
+  "stdout": "",
+  "stderr": ""
+}

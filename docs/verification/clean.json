@@ -1,0 +1,11 @@
+{
+  "name": "clean",
+  "command": [
+    "make",
+    "clean"
+  ],
+  "exit_code": 0,
+  "seconds": 0.005,
+  "stdout": "rm -f -- bin/gatewaycore coverage.out coverage.html\n",
+  "stderr": ""
+}

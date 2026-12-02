@@ -1,0 +1,11 @@
+{
+  "name": "vet",
+  "command": [
+    "make",
+    "vet"
+  ],
+  "exit_code": 0,
+  "seconds": 0.246,
+  "stdout": "go vet ./...\n",
+  "stderr": ""
+}

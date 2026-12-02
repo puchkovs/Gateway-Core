@@ -1,0 +1,11 @@
+{
+  "name": "help",
+  "command": [
+    "make",
+    "help"
+  ],
+  "exit_code": 0,
+  "seconds": 0.008,
+  "stdout": "fmt: format Go sources; fmt-check: reject unformatted sources\nvet: static checks; test: offline tests; test-race: race detector\ncoverage: coverage.out/html; build: bin/gatewaycore\ncheck: fmt-check vet test build verify; smoke: counted localhost HTTP test\nverify: module verification; sbom: CycloneDX inventory to stdout\nvuln: pinned govulncheck on PATH; secrets: pinned gitleaks on PATH\nclean: remove only bin/gatewaycore, coverage.out and coverage.html\n",
+  "stderr": ""
+}

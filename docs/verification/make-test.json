@@ -1,0 +1,11 @@
+{
+  "name": "make-test",
+  "command": [
+    "make",
+    "test"
+  ],
+  "exit_code": 0,
+  "seconds": 0.369,
+  "stdout": "go test -count=1 ./...\n?   \tgithub.com/puchkovs/gateway-core/cmd/gatewaycore\t[no test files]\nok  \tgithub.com/puchkovs/gateway-core/internal/cli\t0.004s\nok  \tgithub.com/puchkovs/gateway-core/internal/config\t0.023s\nok  \tgithub.com/puchkovs/gateway-core/internal/telemetry\t0.002s\nok  \tgithub.com/puchkovs/gateway-core/internal/testsupport\t0.030s\n",
+  "stderr": ""
+}

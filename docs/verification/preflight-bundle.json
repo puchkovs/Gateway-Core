@@ -1,0 +1,14 @@
+{
+  "name": "preflight-bundle",
+  "command": [
+    "git",
+    "bundle",
+    "create",
+    "/workspace/scratch/cbee6c85627c/preflight/foundation.bundle",
+    "--all"
+  ],
+  "exit_code": 0,
+  "seconds": 0.022,
+  "stdout": "",
+  "stderr": ""
+}

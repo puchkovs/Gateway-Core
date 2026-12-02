@@ -1,0 +1,11 @@
+{
+  "name": "fmt",
+  "command": [
+    "make",
+    "fmt"
+  ],
+  "exit_code": 0,
+  "seconds": 0.034,
+  "stdout": "go fmt ./...\n",
+  "stderr": ""
+}

@@ -1,0 +1,11 @@
+{
+  "name": "build",
+  "command": [
+    "make",
+    "build"
+  ],
+  "exit_code": 0,
+  "seconds": 0.352,
+  "stdout": "mkdir -p bin\ngo build -trimpath -ldflags '-X github.com/puchkovs/gateway-core/internal/cli.Version=development' -o bin/gatewaycore ./cmd/gatewaycore\n",
+  "stderr": ""
+}

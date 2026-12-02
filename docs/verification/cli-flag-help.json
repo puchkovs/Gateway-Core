@@ -1,0 +1,11 @@
+{
+  "name": "cli-flag-help",
+  "command": [
+    "bin/gatewaycore",
+    "--help"
+  ],
+  "exit_code": 0,
+  "seconds": 0.002,
+  "stdout": "Gateway Core (F0 development)\nUsage:\n  gatewaycore version\n  gatewaycore config validate --config PATH\n  gatewaycore help\n  gatewaycore --help\nGC_CONFIG supplies the config path when --config is absent.\nValidation is offline and structural; domain capability checks are planned.\n",
+  "stderr": ""
+}

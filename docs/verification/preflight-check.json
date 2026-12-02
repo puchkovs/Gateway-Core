@@ -1,0 +1,11 @@
+{
+  "name": "preflight-check",
+  "command": [
+    "make",
+    "check"
+  ],
+  "exit_code": 0,
+  "seconds": 1.268,
+  "stdout": "go vet ./...\ngo test -count=1 ./...\n?   \tgithub.com/puchkovs/gateway-core/cmd/gatewaycore\t[no test files]\nok  \tgithub.com/puchkovs/gateway-core/internal/cli\t0.003s\nok  \tgithub.com/puchkovs/gateway-core/internal/config\t0.021s\nok  \tgithub.com/puchkovs/gateway-core/internal/telemetry\t0.004s\nok  \tgithub.com/puchkovs/gateway-core/internal/testsupport\t0.028s\nmkdir -p bin\ngo build -trimpath -ldflags '-X github.com/puchkovs/gateway-core/internal/cli.Version=development' -o bin/gatewaycore ./cmd/gatewaycore\ngo mod verify\nall modules verified\n",
+  "stderr": ""
+}

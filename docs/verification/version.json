@@ -1,0 +1,11 @@
+{
+  "name": "version",
+  "command": [
+    "bin/gatewaycore",
+    "version"
+  ],
+  "exit_code": 0,
+  "seconds": 0.002,
+  "stdout": "gatewaycore development config_schema=1 go=go1.27.4 revision=a841cd940b43d88a3878b50166090480d66464a6 modified=false\n",
+  "stderr": ""
+}

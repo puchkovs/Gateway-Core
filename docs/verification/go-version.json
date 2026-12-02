@@ -1,0 +1,11 @@
+{
+  "name": "go-version",
+  "command": [
+    "go",
+    "version"
+  ],
+  "exit_code": 0,
+  "seconds": 0.003,
+  "stdout": "go version go1.27.4 linux/amd64\n",
+  "stderr": ""
+}

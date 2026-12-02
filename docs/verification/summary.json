@@ -1,0 +1,14 @@
+{
+  "passing_test_events": 202,
+  "leaf_test_cases": 194,
+  "top_level_tests_and_fuzz_targets": 17,
+  "fuzz_seed_cases": 5,
+  "statement_coverage_percent": 93.6,
+  "fuzz_campaign_executions": 3266,
+  "packages_with_tests": 4,
+  "packages_without_tests": [
+    "cmd/gatewaycore"
+  ],
+  "tested_source_commit": "a841cd940b43d88a3878b50166090480d66464a6",
+  "source_fingerprint_sha256": "5583cb3cfc8089b357c1a6624a790e648a2bcfd411816924bd5c5e3a78d7e066"
+}
