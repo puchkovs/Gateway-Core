@@ -174,3 +174,55 @@ func FuzzParse(f *testing.F) {
 }
 
 var _ io.Reader = brokenReader{}
+
+func TestPopulatedRequiredFields(t *testing.T) {
+	var base map[string]any
+	if e := json.Unmarshal([]byte(catalogFixture), &base); e != nil {
+		t.Fatal(e)
+	}
+	base["keys"] = []any{map[string]any{"id": "fixture-key", "tenant": "fixture-tenant", "hash": strings.Repeat("12", 32), "pepper_version": 1, "allow_aliases": []any{"a"}}}
+	encoded, e := json.Marshal(base)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if _, e = Parse(strings.NewReader(string(encoded))); e != nil {
+		t.Fatal(e)
+	}
+	required := map[string][]string{
+		"providers":   {"id", "adapter", "base_url"},
+		"deployments": {"id", "provider", "model", "capabilities", "output_cap_max"},
+		"aliases":     {"id", "revision", "strategy", "targets"},
+		"keys":        {"id", "tenant", "hash", "pepper_version", "allow_aliases"},
+	}
+	for group, fields := range required {
+		for _, field := range fields {
+			t.Run(group+"/"+field, func(t *testing.T) {
+				var x map[string]any
+				if e := json.Unmarshal(encoded, &x); e != nil {
+					t.Fatal(e)
+				}
+				delete(x[group].([]any)[0].(map[string]any), field)
+				b, e := json.Marshal(x)
+				if e != nil {
+					t.Fatal(e)
+				}
+				if _, e = Parse(strings.NewReader(string(b))); e == nil {
+					t.Fatal("missing required catalog field accepted")
+				}
+			})
+		}
+	}
+}
+
+func TestSecretReferencesAreNotResolved(t *testing.T) {
+	t.Setenv("GC_UNREAD_SECRET_CANARY", "secret-canary-value")
+	for _, ref := range []string{`{"env":"GC_UNREAD_SECRET_CANARY"}`, `{"file":"/nonexistent/secret-canary-file"}`} {
+		c, e := Parse(strings.NewReader(`{"schema_version":1,"secrets":{"client_key_pepper":` + ref + `}}`))
+		if e != nil {
+			t.Fatal(e)
+		}
+		if strings.Contains(c.Secrets.ClientKeyPepper.Env, "secret-canary-value") || strings.Contains(c.Secrets.ClientKeyPepper.File, "secret-canary-value") {
+			t.Fatal("resolved secret stored")
+		}
+	}
+}
