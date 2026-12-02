@@ -1,16 +1,19 @@
 package api_test
 
 import (
+	"bufio"
 	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"github.com/puchkovs/gateway-core/internal/api"
 	"github.com/puchkovs/gateway-core/internal/app"
 	"github.com/puchkovs/gateway-core/internal/domain"
 	"github.com/puchkovs/gateway-core/internal/telemetry"
 	"github.com/puchkovs/gateway-core/internal/testsupport"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -304,4 +307,38 @@ func TestActualHTTPTransport(t *testing.T) {
 		t.Fatal("invalid transport request crossed boundary")
 	}
 	client.CloseIdleConnections()
+}
+
+func TestSlowBodyBoundAndCleanup(t *testing.T) {
+	f := testsupport.IdentityFixture(t)
+	f.Config.Request.BodyTimeoutMs = 100
+	var calls atomic.Int64
+	a, e := app.Build(f.Config, f.Peppers, func(context.Context, domain.RequestPlan) error { calls.Add(1); return domain.Err(domain.Internal) }, nil)
+	if e != nil {
+		t.Fatal(e)
+	}
+	s := httptest.NewUnstartedServer(a.PublicHandler())
+	s.Config = a.Server(false)
+	s.Start()
+	defer s.Close()
+	conn, e := net.DialTimeout("tcp", s.Listener.Addr().String(), time.Second)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer conn.Close()
+	_ = conn.SetDeadline(time.Now().Add(2 * time.Second))
+	_, e = fmt.Fprintf(conn, "POST /v1/chat/completions HTTP/1.1\r\nHost: local\r\nAuthorization: Bearer %s\r\nContent-Type: application/json\r\nContent-Length: 100\r\n\r\n{", f.KeyA)
+	if e != nil {
+		t.Fatal(e)
+	}
+	resp, e := http.ReadResponse(bufio.NewReader(conn), nil)
+	if e != nil {
+		t.Fatal(e)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != 504 || calls.Load() != 0 {
+		t.Fatal("slow body crossed execution", resp.StatusCode, calls.Load())
+	}
+	conn.Close()
+	s.Close()
 }
