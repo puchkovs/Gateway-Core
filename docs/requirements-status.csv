@@ -1,0 +1,61 @@
+requirement_id,target_version,status,implementation_paths,test_ids,verification_result,limitations,planned_verification
+FR-01,0.1,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,"TST-01,26"
+FR-02,0.1,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,Contract review + TST-03
+FR-03,0.1,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,"TST-03,28"
+FR-04,0.1,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,"TST-01,02,03,20"
+FR-05,0.1,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,TST-13
+FR-06,0.1,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,TST-06
+FR-07,0.1,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,"TST-02,31,32"
+FR-08,0.1,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,TST-08
+FR-09,0.1,PARTIAL,internal/config;internal/cli,TestParserContracts;TestDefaults;TestCatalog;TestCommands,PASS,Structural config and initial CLI only; domain capability/permission/pricing checks pending,CLI E2E
+FR-10,0.1,PARTIAL,internal/telemetry,TestSafeJSONLogs;TestConcurrentLogging,PASS,"Typed logger only; request events, metrics and cardinality controls pending","TST-18,25"
+FR-11,0.1,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,"TST-15,17"
+FR-12,0.2,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,TST-19
+FR-13,0.2,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,"TST-19,32"
+FR-14,0.2,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,"TST-03,20"
+FR-15,0.2,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,"TST-03,19,31"
+FR-16,0.2,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,Planner concurrency tests
+FR-17,0.2,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,TST-07
+FR-18,0.3,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,"TST-15,16,27"
+FR-19,0.3,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,"TST-21,22"
+FR-20,0.3,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,"TST-09,16,21,22"
+FR-21,0.3,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,"TST-03,19,31"
+FR-22,0.3,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,"TST-15,16"
+FR-23,0.3,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,"TST-13,18,21"
+FR-24,0.3,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,"TST-06,09"
+FR-25,0.3,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,"TST-23,26 + vision acceptance"
+FR-26,0.5,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,"TST-13,14,24,30"
+FR-27,0.5,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,"TST-18,25 + exporter failure"
+FR-28,0.5,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,TST-29
+FR-29,0.5,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,TST-16 + restore rehearsal
+FR-30,0.5,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,Routing simulation + B2
+NFR-01,0.1,IMPLEMENTED,go.mod;docs/dependencies.md,dependency/provenance-review,PASS,Applies to current F0 source; re-review future additions,Dependency + provenance review
+NFR-02,0.1,PARTIAL,internal/testsupport;docs/testing.md,TestCountedHTTPSmoke;TestContextCancellation,PASS,F0 suite only; full gateway suite pending,CI network-denied run
+NFR-03,0.1,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,Contract E2E
+NFR-04,0.1,PARTIAL,cmd/gatewaycore;Makefile,TestCommands,PASS,Offline CLI only; no serving/deployment smoke,Fresh local smoke
+NFR-05,0.1,PARTIAL,Makefile;scripts/sbom.py;docs/dependencies.md,bundle-restore,PASS,F0 packaging only; release packaging pending,Artifact review
+NFR-06,1.0,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,Release acceptance trace
+SEC-01,0.1,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,TST-18 + crypto review
+SEC-02,0.1,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,"TST-06,13"
+SEC-03,0.1,PARTIAL,internal/config;internal/telemetry,TestParserContracts;TestSafeJSONLogs;TestCommands,PASS,F0 diagnostic surfaces only; gateway sinks pending,TST-18
+SEC-04,0.1,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,TST-23
+SEC-05,0.1,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,"TST-26,32"
+SEC-06,0.1,PARTIAL,.github/workflows/check.yml;docs/dependencies.md,vulnerability;secret-history;verify,PASS,F0 tools/inventory only; remote CI and future dependencies pending,CI+artifact audit
+SEC-07,0.3,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,"TST-13,29"
+SEC-08,0.1,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,Container smoke/security review
+SEC-09,1.0,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,Threat model review
+REL-01,0.1,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,"TST-04,05,06,28"
+REL-02,0.1,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,"TST-10,12"
+REL-03,0.1,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,"TST-11,20,31"
+REL-04,0.1,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,"TST-08,10,32 + B4"
+REL-05,0.1,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,TST-17
+REL-06,0.2,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,"TST-04,06 + B7"
+REL-07,0.3,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,TST-16
+REL-08,0.3,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,"TST-16,21"
+REL-09,0.3,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,TST-15
+REL-10,0.1,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,Exporter fault integration
+PERF-01,0.1,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,See specification.md and stage acceptance
+PERF-02,0.1,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,B1..B7 manifest review
+PERF-03,0.5,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,B8/TST-10
+PERF-04,0.1,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,B1 reference laptop
+PERF-05,0.1,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,TST-25

@@ -1,0 +1,602 @@
+[
+  {
+    "requirement_id": "FR-01",
+    "target_version": "0.1",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-01,26"
+  },
+  {
+    "requirement_id": "FR-02",
+    "target_version": "0.1",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "Contract review + TST-03"
+  },
+  {
+    "requirement_id": "FR-03",
+    "target_version": "0.1",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-03,28"
+  },
+  {
+    "requirement_id": "FR-04",
+    "target_version": "0.1",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-01,02,03,20"
+  },
+  {
+    "requirement_id": "FR-05",
+    "target_version": "0.1",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-13"
+  },
+  {
+    "requirement_id": "FR-06",
+    "target_version": "0.1",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-06"
+  },
+  {
+    "requirement_id": "FR-07",
+    "target_version": "0.1",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-02,31,32"
+  },
+  {
+    "requirement_id": "FR-08",
+    "target_version": "0.1",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-08"
+  },
+  {
+    "requirement_id": "FR-09",
+    "target_version": "0.1",
+    "status": "PARTIAL",
+    "implementation_paths": "internal/config;internal/cli",
+    "test_ids": "TestParserContracts;TestDefaults;TestCatalog;TestCommands",
+    "verification_result": "PASS",
+    "limitations": "Structural config and initial CLI only; domain capability/permission/pricing checks pending",
+    "planned_verification": "CLI E2E"
+  },
+  {
+    "requirement_id": "FR-10",
+    "target_version": "0.1",
+    "status": "PARTIAL",
+    "implementation_paths": "internal/telemetry",
+    "test_ids": "TestSafeJSONLogs;TestConcurrentLogging",
+    "verification_result": "PASS",
+    "limitations": "Typed logger only; request events, metrics and cardinality controls pending",
+    "planned_verification": "TST-18,25"
+  },
+  {
+    "requirement_id": "FR-11",
+    "target_version": "0.1",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-15,17"
+  },
+  {
+    "requirement_id": "FR-12",
+    "target_version": "0.2",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-19"
+  },
+  {
+    "requirement_id": "FR-13",
+    "target_version": "0.2",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-19,32"
+  },
+  {
+    "requirement_id": "FR-14",
+    "target_version": "0.2",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-03,20"
+  },
+  {
+    "requirement_id": "FR-15",
+    "target_version": "0.2",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-03,19,31"
+  },
+  {
+    "requirement_id": "FR-16",
+    "target_version": "0.2",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "Planner concurrency tests"
+  },
+  {
+    "requirement_id": "FR-17",
+    "target_version": "0.2",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-07"
+  },
+  {
+    "requirement_id": "FR-18",
+    "target_version": "0.3",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-15,16,27"
+  },
+  {
+    "requirement_id": "FR-19",
+    "target_version": "0.3",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-21,22"
+  },
+  {
+    "requirement_id": "FR-20",
+    "target_version": "0.3",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-09,16,21,22"
+  },
+  {
+    "requirement_id": "FR-21",
+    "target_version": "0.3",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-03,19,31"
+  },
+  {
+    "requirement_id": "FR-22",
+    "target_version": "0.3",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-15,16"
+  },
+  {
+    "requirement_id": "FR-23",
+    "target_version": "0.3",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-13,18,21"
+  },
+  {
+    "requirement_id": "FR-24",
+    "target_version": "0.3",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-06,09"
+  },
+  {
+    "requirement_id": "FR-25",
+    "target_version": "0.3",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-23,26 + vision acceptance"
+  },
+  {
+    "requirement_id": "FR-26",
+    "target_version": "0.5",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-13,14,24,30"
+  },
+  {
+    "requirement_id": "FR-27",
+    "target_version": "0.5",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-18,25 + exporter failure"
+  },
+  {
+    "requirement_id": "FR-28",
+    "target_version": "0.5",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-29"
+  },
+  {
+    "requirement_id": "FR-29",
+    "target_version": "0.5",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-16 + restore rehearsal"
+  },
+  {
+    "requirement_id": "FR-30",
+    "target_version": "0.5",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "Routing simulation + B2"
+  },
+  {
+    "requirement_id": "NFR-01",
+    "target_version": "0.1",
+    "status": "IMPLEMENTED",
+    "implementation_paths": "go.mod;docs/dependencies.md",
+    "test_ids": "dependency/provenance-review",
+    "verification_result": "PASS",
+    "limitations": "Applies to current F0 source; re-review future additions",
+    "planned_verification": "Dependency + provenance review"
+  },
+  {
+    "requirement_id": "NFR-02",
+    "target_version": "0.1",
+    "status": "PARTIAL",
+    "implementation_paths": "internal/testsupport;docs/testing.md",
+    "test_ids": "TestCountedHTTPSmoke;TestContextCancellation",
+    "verification_result": "PASS",
+    "limitations": "F0 suite only; full gateway suite pending",
+    "planned_verification": "CI network-denied run"
+  },
+  {
+    "requirement_id": "NFR-03",
+    "target_version": "0.1",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "Contract E2E"
+  },
+  {
+    "requirement_id": "NFR-04",
+    "target_version": "0.1",
+    "status": "PARTIAL",
+    "implementation_paths": "cmd/gatewaycore;Makefile",
+    "test_ids": "TestCommands",
+    "verification_result": "PASS",
+    "limitations": "Offline CLI only; no serving/deployment smoke",
+    "planned_verification": "Fresh local smoke"
+  },
+  {
+    "requirement_id": "NFR-05",
+    "target_version": "0.1",
+    "status": "PARTIAL",
+    "implementation_paths": "Makefile;scripts/sbom.py;docs/dependencies.md",
+    "test_ids": "bundle-restore",
+    "verification_result": "PASS",
+    "limitations": "F0 packaging only; release packaging pending",
+    "planned_verification": "Artifact review"
+  },
+  {
+    "requirement_id": "NFR-06",
+    "target_version": "1.0",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "Release acceptance trace"
+  },
+  {
+    "requirement_id": "SEC-01",
+    "target_version": "0.1",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-18 + crypto review"
+  },
+  {
+    "requirement_id": "SEC-02",
+    "target_version": "0.1",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-06,13"
+  },
+  {
+    "requirement_id": "SEC-03",
+    "target_version": "0.1",
+    "status": "PARTIAL",
+    "implementation_paths": "internal/config;internal/telemetry",
+    "test_ids": "TestParserContracts;TestSafeJSONLogs;TestCommands",
+    "verification_result": "PASS",
+    "limitations": "F0 diagnostic surfaces only; gateway sinks pending",
+    "planned_verification": "TST-18"
+  },
+  {
+    "requirement_id": "SEC-04",
+    "target_version": "0.1",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-23"
+  },
+  {
+    "requirement_id": "SEC-05",
+    "target_version": "0.1",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-26,32"
+  },
+  {
+    "requirement_id": "SEC-06",
+    "target_version": "0.1",
+    "status": "PARTIAL",
+    "implementation_paths": ".github/workflows/check.yml;docs/dependencies.md",
+    "test_ids": "vulnerability;secret-history;verify",
+    "verification_result": "PASS",
+    "limitations": "F0 tools/inventory only; remote CI and future dependencies pending",
+    "planned_verification": "CI+artifact audit"
+  },
+  {
+    "requirement_id": "SEC-07",
+    "target_version": "0.3",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-13,29"
+  },
+  {
+    "requirement_id": "SEC-08",
+    "target_version": "0.1",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "Container smoke/security review"
+  },
+  {
+    "requirement_id": "SEC-09",
+    "target_version": "1.0",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "Threat model review"
+  },
+  {
+    "requirement_id": "REL-01",
+    "target_version": "0.1",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-04,05,06,28"
+  },
+  {
+    "requirement_id": "REL-02",
+    "target_version": "0.1",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-10,12"
+  },
+  {
+    "requirement_id": "REL-03",
+    "target_version": "0.1",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-11,20,31"
+  },
+  {
+    "requirement_id": "REL-04",
+    "target_version": "0.1",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-08,10,32 + B4"
+  },
+  {
+    "requirement_id": "REL-05",
+    "target_version": "0.1",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-17"
+  },
+  {
+    "requirement_id": "REL-06",
+    "target_version": "0.2",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-04,06 + B7"
+  },
+  {
+    "requirement_id": "REL-07",
+    "target_version": "0.3",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-16"
+  },
+  {
+    "requirement_id": "REL-08",
+    "target_version": "0.3",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-16,21"
+  },
+  {
+    "requirement_id": "REL-09",
+    "target_version": "0.3",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-15"
+  },
+  {
+    "requirement_id": "REL-10",
+    "target_version": "0.1",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "Exporter fault integration"
+  },
+  {
+    "requirement_id": "PERF-01",
+    "target_version": "0.1",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "See specification.md and stage acceptance"
+  },
+  {
+    "requirement_id": "PERF-02",
+    "target_version": "0.1",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "B1..B7 manifest review"
+  },
+  {
+    "requirement_id": "PERF-03",
+    "target_version": "0.5",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "B8/TST-10"
+  },
+  {
+    "requirement_id": "PERF-04",
+    "target_version": "0.1",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "B1 reference laptop"
+  },
+  {
+    "requirement_id": "PERF-05",
+    "target_version": "0.1",
+    "status": "NOT_IMPLEMENTED",
+    "implementation_paths": "",
+    "test_ids": "",
+    "verification_result": "NOT_RUN",
+    "limitations": "Target functionality belongs to a later stage",
+    "planned_verification": "TST-25"
+  }
+]

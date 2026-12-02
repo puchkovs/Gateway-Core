@@ -1,0 +1,9 @@
+{
+  "go": "go1.27.4",
+  "runtime_external_modules": [],
+  "govulncheck_buildinfo": "/workspace/scratch/cbee6c85627c/toolchain/bin/govulncheck: go1.27.4\n\tpath\tgolang.org/x/vuln/cmd/govulncheck\n\tmod\tgolang.org/x/vuln\tv1.10.0\th1:W/Im35AGknunDiqBysVe9VoMfaeTJE7lptrD+1s//aE=\n\tdep\tgolang.org/x/mod\tv0.43.0\th1:MFuq5J6s35W9D3IjkwyWc9vHh0nENOrt5K8Iof4ofmg=\n\tdep\tgolang.org/x/sync\tv0.25.0\th1:dJnifr0nMV8/SBnBvdo4eSGGnrc3O4FFx6IqvtLcmRs=\n\tdep\tgolang.org/x/telemetry\tv0.0.0-20261116191925-e77a43154acb\th1:juaHO1dWannznOvpnfdTIjkqPDBsG9OcdkOBTBlcUCA=\n\tdep\tgolang.org/x/tools\tv0.53.0\th1:T3bIVp3zjHG9/aEiFk6BXxFh5/Vcbk7JA5hRq1cG8IU=\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\tDefaultGODEBUG=tracebacklabels=0,x509sslcertoverrideplatform=0\n\tbuild\tCGO_ENABLED=1\n\tbuild\tCGO_CFLAGS=\n\tbuild\tCGO_CPPFLAGS=\n\tbuild\tCGO_CXXFLAGS=\n\tbuild\tCGO_LDFLAGS=\n\tbuild\tGOARCH=amd64\n\tbuild\tGOOS=linux\n\tbuild\tGOAMD64=v1\n",
+  "gitleaks_version": "8.30.1",
+  "genai_tag": "v0.1.0",
+  "genai_commit": "d0e74ba6c48bcc4ded473b1828a8212f06b23753",
+  "genai_schema_url": "https://opentelemetry.io/schemas/semconv-genai-dev/0.1.0-dev"
+}
