@@ -255,7 +255,7 @@ func (f *Foundation) handle(w http.ResponseWriter, r *http.Request, management b
 		}
 		controller := http.NewResponseController(w)
 		_ = controller.SetReadDeadline(bodyDeadline)
-		// Closing a server request body unblocks network reads when context is cancelled.
+		// A read deadline unblocks real server reads when the context is cancelled.
 		stopped := make(chan struct{})
 		done := make(chan struct{})
 		go func() {
@@ -269,16 +269,21 @@ func (f *Foundation) handle(w http.ResponseWriter, r *http.Request, management b
 		chat, err := ParseChat(r.Body, f.settings.BodyMaxBytes, f.settings.JsonMaxDepth)
 		close(done)
 		<-stopped
-		_ = controller.SetReadDeadline(time.Time{})
+		if err != nil || ctx.Err() != nil {
+			r.Close = true
+			w.Header().Set("Connection", "close")
+		} else {
+			_ = controller.SetReadDeadline(time.Time{})
+		}
+		if err != nil && !time.Now().Before(bodyDeadline) {
+			fail(domain.Err(domain.DeadlineExceeded))
+			return
+		}
 		if ctx.Err() != nil {
 			fail(ctx.Err())
 			return
 		}
 		if err != nil {
-			if !time.Now().Before(bodyDeadline) {
-				fail(domain.Err(domain.DeadlineExceeded))
-				return
-			}
 			fail(err)
 			return
 		}
