@@ -1,4 +1,4 @@
-// Package cli implements the F0 offline operator commands.
+// Package cli implements the offline operator commands.
 package cli
 
 import (
@@ -13,14 +13,14 @@ import (
 
 var Version = "development"
 
-const help = `Gateway Core (F0 development)
+const help = `Gateway Core (F1 development)
 Usage:
   gatewaycore version
   gatewaycore config validate --config PATH
   gatewaycore help
   gatewaycore --help
 GC_CONFIG supplies the config path when --config is absent.
-Validation is offline and structural; domain capability checks are planned.
+Validation is offline; execution readiness and secret resolution are not checked.
 `
 
 func Run(args []string, getenv func(string) string, out, stderr io.Writer) int {
@@ -80,7 +80,7 @@ func Run(args []string, getenv func(string) string, out, stderr io.Writer) int {
 			fmt.Fprintln(stderr, err)
 			return 2
 		}
-		fmt.Fprintln(out, "configuration valid (F0 structural Alpha profile; domain checks pending)")
+		fmt.Fprintln(out, "configuration valid (F1 catalog/access descriptors; runtime execution pending)")
 		return 0
 	}
 	fmt.Fprintln(stderr, "unknown command; use gatewaycore help")

@@ -22,6 +22,8 @@ jobs:
       - run: make check
       - run: make smoke test-race coverage
       - run: go test ./internal/config -run '^$' -fuzz FuzzParse -fuzztime 5s -parallel 2
+      - run: go test ./internal/api -run '^$' -fuzz FuzzChat -fuzztime 5s -parallel 2
+      - run: go test ./internal/access -run '^$' -fuzz FuzzAuthorization -fuzztime 5s -parallel 2
       - run: make sbom > sbom.cdx.json
   security:
     runs-on: ubuntu-24.04

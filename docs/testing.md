@@ -36,3 +36,17 @@ unshare -Urn python3 scripts/offline_test.py
 This enables only loopback, requires an external connect to fail with
 ENETUNREACH, then runs the full suite. It needs no netlink utility. Hosts that
 disable user namespaces must report that separate run as unavailable.
+
+## F1 regression and security coverage
+
+F0 tests remain. F1 adds canonical invariant/immutability tests, strict chat/parser
+and auth fuzz targets, scope/catalog/planner tests, safe HTTP error mappings and
+real localhost ingress/deadline/cancellation tests. Negative integration cases
+assert both zero consumer calls and zero counted upstream requests. A valid plan
+crosses a real HTTP fixture once; its response is deliberately not exposed as a
+model completion. Concurrent authentication, planning and handler tests run under
+race detection. Scans are local; GitHub workflow execution remains NOT_RUN.
+
+Fuzz each critical boundary separately with -parallel2: internal/config FuzzParse,
+internal/api FuzzChat and internal/access FuzzAuthorization. Normal tests run all
+seed corpora offline. Run the existing namespace script for explicit egress denial.

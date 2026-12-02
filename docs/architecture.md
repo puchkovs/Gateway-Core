@@ -21,6 +21,15 @@ Headers committed, content started, protocol terminal, final usage and durable
 settlement are distinct states.
 
 F1 implements domain/API parsing, authentication, capabilities and safe request
-planning. F2 adds OpenAI, Ollama and mock single-attempt adapters. F3 adds bounded
+planning. F2 will add OpenAI, Ollama and mock single-attempt adapters. F3 adds bounded
 SSE/NDJSON normalization. F4 adds runner deadlines, retry/fallback and admission.
-F5 closes Alpha acceptance. None of these future features is implemented in F0.
+F5 closes Alpha acceptance. F0 evidence remains historical; the F1 implemented graph is described below.
+
+## Implemented F1 dependency direction
+
+api delegates to planner and access; planner uses catalog/access/domain; config
+uses strictjson and domain profiles. Catalog and access copy config snapshots;
+domain imports none of them. internal/app composes handlers and is the consumer
+of their constructors. The CLI remains the executable composition root for offline
+commands; serving is deferred. testsupport remains test-only, including synthetic
+identity fixtures. No provider/runner/ledger package has been added.

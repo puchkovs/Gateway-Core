@@ -6,6 +6,18 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "tenants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Tenant"
+          }
+        },
+        "principals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Principal"
+          }
+        },
         "schema_version": {
           "type": "integer",
           "const": 1
@@ -140,6 +152,25 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "principal": {
+          "type": "string"
+        },
+        "operations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "chat",
+              "models"
+            ]
+          }
+        },
+        "allow_deployments": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
         "id": {
           "type": "string"
         },
@@ -617,7 +648,83 @@
           ]
         }
       }
+    },
+    "Tenant": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean",
+          "default": false
+        },
+        "allow_aliases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "operations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "chat",
+              "models"
+            ]
+          }
+        },
+        "allow_deployments": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "Principal": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "tenant": {
+          "type": "string"
+        },
+        "allow_aliases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "operations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "chat",
+              "models"
+            ]
+          }
+        },
+        "allow_deployments": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "tenant"
+      ]
     }
   },
-  "description": "F0 structural Alpha configuration. Parser also enforces duplicates, byte/depth limits and cross-field contracts; this schema is not full FR-09 validation."
+  "description": "F1 additive Alpha descriptors; strict parser and reference/policy checks remain normative. Runtime credentials and egress are separately checked."
 }
