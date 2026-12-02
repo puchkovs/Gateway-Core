@@ -25,3 +25,14 @@ Coverage is informational. Every test checks a specific contract; a percentage
 is not evidence of full security, interoperability or performance acceptance.
 GitHub Actions is prepared for the future repository and is not a recorded CI run.
 Laptop resource benchmarks and provider live smoke are outside F0 acceptance.
+
+On Linux with unprivileged user/network namespaces available, the egress-denied
+run is reproducible with:
+
+```sh
+unshare -Urn python3 scripts/offline_test.py
+```
+
+This enables only loopback, requires an external connect to fail with
+ENETUNREACH, then runs the full suite. It needs no netlink utility. Hosts that
+disable user namespaces must report that separate run as unavailable.

@@ -12,6 +12,7 @@ import (
 	"reflect"
 	"regexp"
 	"strconv"
+	"strings"
 	"unicode/utf8"
 )
 
@@ -184,6 +185,7 @@ func shape(v any, t reflect.Type) error {
 }
 
 var identifier = regexp.MustCompile(`^[A-Za-z0-9._-]{1,128}$`)
+var hostLabel = regexp.MustCompile(`^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$`)
 var envName = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]{0,127}$`)
 
 func validRef(r *SecretRef) bool {
@@ -195,7 +197,21 @@ func validRef(r *SecretRef) bool {
 func listener(s string) bool {
 	h, p, e := net.SplitHostPort(s)
 	n, e2 := strconv.Atoi(p)
-	return e == nil && e2 == nil && h != "" && n > 0 && n <= 65535
+	if e != nil || e2 != nil || n < 1 || n > 65535 {
+		return false
+	}
+	if net.ParseIP(h) != nil {
+		return true
+	}
+	if len(h) == 0 || len(h) > 253 {
+		return false
+	}
+	for _, label := range strings.Split(h, ".") {
+		if !hostLabel.MatchString(label) {
+			return false
+		}
+	}
+	return true
 }
 func validateCatalog(c Config) error {
 	if !listener(c.API.Listen) || !listener(c.Management.Listen) || c.API.Listen == c.Management.Listen {

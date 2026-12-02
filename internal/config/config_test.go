@@ -48,6 +48,7 @@ func TestParserContracts(t *testing.T) {
 		{"replay_future", `{"schema_version":1,"retries":{"replay_policy":"unsafe"}}`, "unsupported_replay_policy"},
 		{"log_level", `{"schema_version":1,"logging":{"level":"secret-canary"}}`, "log_level"},
 		{"listener", `{"schema_version":1,"api":{"listen":"localhost:0"}}`, "listener"},
+		{"invalid_listener_host", `{"schema_version":1,"api":{"listen":"bad host:8080"}}`, "listener"},
 		{"same_listeners", `{"schema_version":1,"api":{"listen":"127.0.0.1:9090"}}`, "listener"},
 		{"secret_reference", `{"schema_version":1,"secrets":{"client_key_pepper":{"env":"A","file":"B"}}}`, "secret_reference"},
 		{"missing_provider_fields", `{"schema_version":1,"providers":[{}]}`, "provider_id"},
