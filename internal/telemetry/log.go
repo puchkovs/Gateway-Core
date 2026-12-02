@@ -3,8 +3,10 @@ package telemetry
 
 import (
 	"errors"
+	"github.com/puchkovs/gateway-core/internal/domain"
 	"io"
 	"log/slog"
+	"time"
 )
 
 // Logger intentionally exposes no arbitrary message, attribute or error sink.
@@ -42,4 +44,29 @@ func (l *Logger) Record(e Event) {
 	default:
 		l.log.Warn("unknown_event")
 	}
+}
+
+// Request accepts only validated gateway identity and fixed typed metadata.
+func (l *Logger) Request(id domain.RequestID, op domain.Operation, outcome domain.Code, status int, latency time.Duration) {
+	if !domain.ValidRequestID(id) {
+		return
+	}
+	operation := "unknown"
+	if op == domain.Chat || op == domain.Models {
+		operation = string(op)
+	}
+	if status < 100 || status > 599 {
+		status = 500
+	}
+	if latency < 0 {
+		latency = 0
+	}
+	if latency > 120*time.Second {
+		latency = 120 * time.Second
+	}
+	code := outcome.String()
+	if outcome == 0 {
+		code = "success"
+	}
+	l.log.Info("request_completed", slog.String("request_id", string(id)), slog.String("operation", operation), slog.String("outcome", code), slog.Int("http_status", status), slog.Float64("duration_seconds", latency.Seconds()))
 }
