@@ -7,6 +7,7 @@ import (
 	"errors"
 	"io"
 	"reflect"
+	"strconv"
 	"unicode/utf8"
 )
 
@@ -31,7 +32,7 @@ func Check(b []byte, depth int) error {
 	if _, e := d.Token(); !errors.Is(e, io.EOF) {
 		return invalid("trailing_value")
 	}
-	return nil
+	return unicodeEscapes(b)
 }
 func Shape(v any, t reflect.Type) error { return shape(v, t) }
 
@@ -128,6 +129,50 @@ func shape(v any, t reflect.Type) error {
 			if err := shape(x, t.Elem()); err != nil {
 				return err
 			}
+		}
+	}
+	return nil
+}
+
+// encoding/json replaces isolated UTF-16 surrogate escapes. Reject them instead
+// of silently changing authenticated operator or user strings.
+func unicodeEscapes(b []byte) error {
+	inside := false
+	for i := 0; i < len(b); i++ {
+		if b[i] == '"' {
+			inside = !inside
+			continue
+		}
+		if !inside || b[i] != '\\' {
+			continue
+		}
+		if i+1 >= len(b) {
+			return invalid("invalid_json")
+		}
+		if b[i+1] != 'u' {
+			i++
+			continue
+		}
+		if i+6 > len(b) {
+			return invalid("invalid_json")
+		}
+		v, e := strconv.ParseUint(string(b[i+2:i+6]), 16, 16)
+		if e != nil {
+			return invalid("invalid_json")
+		}
+		if v >= 0xd800 && v <= 0xdbff {
+			if i+12 > len(b) || string(b[i+6:i+8]) != "\\u" {
+				return invalid("invalid_utf8")
+			}
+			low, e := strconv.ParseUint(string(b[i+8:i+12]), 16, 16)
+			if e != nil || low < 0xdc00 || low > 0xdfff {
+				return invalid("invalid_utf8")
+			}
+			i += 11
+		} else if v >= 0xdc00 && v <= 0xdfff {
+			return invalid("invalid_utf8")
+		} else {
+			i += 5
 		}
 	}
 	return nil

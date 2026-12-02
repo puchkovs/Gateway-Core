@@ -87,3 +87,9 @@ func FuzzChat(f *testing.F) {
 		}
 	})
 }
+
+func TestUnpairedUnicodeInRequest(t *testing.T) {
+	if _, e := api.ParseChat(strings.NewReader(strings.Replace(validChat, `"secret-prompt-canary"`, `"\ud800"`, 1)), 262144, 32); e == nil {
+		t.Fatal("invalid scalar accepted")
+	}
+}

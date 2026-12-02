@@ -226,3 +226,10 @@ func TestSecretReferencesAreNotResolved(t *testing.T) {
 		}
 	}
 }
+
+func TestUnpairedUnicodeEscapeRejected(t *testing.T) {
+	_, e := Parse(strings.NewReader(`{"schema_version":1,"secrets":{"client_key_pepper":{"file":"\ud800"}}}`))
+	if e == nil {
+		t.Fatal("operator string silently changed by JSON decoding")
+	}
+}
