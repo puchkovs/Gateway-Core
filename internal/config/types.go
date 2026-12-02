@@ -2,6 +2,8 @@
 package config
 
 type Config struct {
+	Tenants       []Tenant     `json:"tenants"`
+	Principals    []Principal  `json:"principals"`
 	SchemaVersion int          `json:"schema_version"`
 	API           Listener     `json:"api"`
 	Management    Listener     `json:"management"`
@@ -39,11 +41,14 @@ type Secrets struct {
 	ClientKeyPepper *SecretRef `json:"client_key_pepper"`
 }
 type Key struct {
-	ID            string   `json:"id"`
-	Tenant        string   `json:"tenant"`
-	Hash          string   `json:"hash"`
-	PepperVersion int      `json:"pepper_version"`
-	AllowAliases  []string `json:"allow_aliases"`
+	Principal        string   `json:"principal"`
+	Operations       []string `json:"operations"`
+	AllowDeployments []string `json:"allow_deployments"`
+	ID               string   `json:"id"`
+	Tenant           string   `json:"tenant"`
+	Hash             string   `json:"hash"`
+	PepperVersion    int      `json:"pepper_version"`
+	AllowAliases     []string `json:"allow_aliases"`
 }
 type NetworkPolicy struct {
 	AllowExact []string `json:"allow_exact"`
@@ -141,4 +146,19 @@ type Cache struct {
 type Retries struct {
 	MaxAttempts  int    `json:"max_attempts"`
 	ReplayPolicy string `json:"replay_policy"`
+}
+
+type Tenant struct {
+	ID               string   `json:"id"`
+	Enabled          bool     `json:"enabled"`
+	AllowAliases     []string `json:"allow_aliases"`
+	Operations       []string `json:"operations"`
+	AllowDeployments []string `json:"allow_deployments"`
+}
+type Principal struct {
+	ID               string   `json:"id"`
+	Tenant           string   `json:"tenant"`
+	AllowAliases     []string `json:"allow_aliases"`
+	Operations       []string `json:"operations"`
+	AllowDeployments []string `json:"allow_deployments"`
 }

@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"encoding/hex"
 	"encoding/json"
-	"errors"
+	"github.com/puchkovs/gateway-core/internal/strictjson"
 	"io"
 	"net"
 	"net/url"
@@ -13,7 +13,6 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
-	"unicode/utf8"
 )
 
 const SchemaVersion = 1
@@ -46,23 +45,15 @@ func Parse(r io.Reader) (Config, error) {
 	if len(b) > MaxDocumentBytes {
 		return Config{}, invalid("document_too_large")
 	}
-	if !utf8.Valid(b) {
-		return Config{}, invalid("invalid_utf8")
-	}
-	d := json.NewDecoder(bytes.NewReader(b))
-	d.UseNumber()
-	if err = scan(d, 0); err != nil {
-		return Config{}, err
-	}
-	if _, err = d.Token(); !errors.Is(err, io.EOF) {
-		return Config{}, invalid("trailing_value")
+	if e := strictjson.Check(b, MaxDepth); e != nil {
+		return Config{}, invalid(e.(*strictjson.Error).Code)
 	}
 	var raw any
 	if json.Unmarshal(b, &raw) != nil {
 		return Config{}, invalid("invalid_json")
 	}
-	if err = shape(raw, reflect.TypeFor[Config]()); err != nil {
-		return Config{}, err
+	if err = strictjson.Shape(raw, reflect.TypeFor[Config]()); err != nil {
+		return Config{}, invalid(err.(*strictjson.Error).Code)
 	}
 	obj, ok := raw.(map[string]any)
 	if !ok {
@@ -86,102 +77,10 @@ func Parse(r io.Reader) (Config, error) {
 	if err = validateCatalog(c); err != nil {
 		return Config{}, err
 	}
+	if err = validateAccess(c); err != nil {
+		return Config{}, err
+	}
 	return c, nil
-}
-
-// scan checks duplicate decoded names and limits open containers before recursion.
-func scan(d *json.Decoder, depth int) error {
-	t, err := d.Token()
-	if err != nil {
-		return invalid("invalid_json")
-	}
-	delim, ok := t.(json.Delim)
-	if !ok {
-		return nil
-	}
-	if depth >= MaxDepth {
-		return invalid("depth_exceeded")
-	}
-	switch delim {
-	case '{':
-		seen := map[string]bool{}
-		for d.More() {
-			k, err := d.Token()
-			if err != nil {
-				return invalid("invalid_json")
-			}
-			name, ok := k.(string)
-			if !ok {
-				return invalid("invalid_json")
-			}
-			if seen[name] {
-				return invalid("duplicate_key")
-			}
-			seen[name] = true
-			if err = scan(d, depth+1); err != nil {
-				return err
-			}
-		}
-	case '[':
-		for d.More() {
-			if err = scan(d, depth+1); err != nil {
-				return err
-			}
-		}
-	default:
-		return invalid("invalid_json")
-	}
-	end, err := d.Token()
-	if err != nil {
-		return invalid("invalid_json")
-	}
-	if (delim == '{' && end != json.Delim('}')) || (delim == '[' && end != json.Delim(']')) {
-		return invalid("invalid_json")
-	}
-	return nil
-}
-
-// shape rejects null and exact-case unknown fields, unlike encoding/json's
-// case-insensitive struct matching. Typed decoding handles scalar types/overflow.
-func shape(v any, t reflect.Type) error {
-	if v == nil {
-		return invalid("null_not_allowed")
-	}
-	if t.Kind() == reflect.Pointer {
-		t = t.Elem()
-	}
-	switch t.Kind() {
-	case reflect.Struct:
-		obj, ok := v.(map[string]any)
-		if !ok {
-			return invalid("object_required")
-		}
-		fields := map[string]reflect.Type{}
-		for i := 0; i < t.NumField(); i++ {
-			f := t.Field(i)
-			fields[f.Tag.Get("json")] = f.Type
-		}
-		for k, val := range obj {
-			ft, ok := fields[k]
-			if !ok {
-				return invalid("unknown_field")
-			}
-			if err := shape(val, ft); err != nil {
-				return err
-			}
-		}
-	case reflect.Slice:
-		a, ok := v.([]any)
-		if !ok {
-			return invalid("array_required")
-		}
-		for _, x := range a {
-			if err := shape(x, t.Elem()); err != nil {
-				return err
-			}
-		}
-	}
-	return nil
 }
 
 var identifier = regexp.MustCompile(`^[A-Za-z0-9._-]{1,128}$`)
@@ -277,7 +176,7 @@ func validateCatalog(c Config) error {
 		}
 		for _, cap := range d.Capabilities {
 			switch cap {
-			case "chat", "text", "stream":
+			case "chat", "text", "stream", "temperature", "stop":
 			default:
 				return invalid("unsupported_capability")
 			}
@@ -330,4 +229,18 @@ func validateCatalog(c Config) error {
 		}
 	}
 	return nil
+}
+
+// Validate checks a typed operator configuration without resolving secrets or I/O.
+func Validate(c Config) error {
+	if c.SchemaVersion != 1 {
+		return invalid("schema_version")
+	}
+	if e := validateBounds(c); e != nil {
+		return e
+	}
+	if e := validateCatalog(c); e != nil {
+		return e
+	}
+	return validateAccess(c)
 }
