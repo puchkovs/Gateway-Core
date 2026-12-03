@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "tenants": [
+    {"id":"local","enabled":true,"allow_aliases":["chat-local"],"operations":["chat","models"]}
+  ],
+  "principals": [
+    {"id":"local-operator","tenant":"local","allow_aliases":["chat-local"],"operations":["chat","models"],"allow_deployments":["mock-chat"]}
+  ],
+  "keys": [],
+  "providers": [
+    {"id":"mock-local","adapter":"mock","base_url":"http://127.0.0.1:18080","network_policy":{"allow_exact":["127.0.0.1:18080"]}}
+  ],
+  "deployments": [
+    {"id":"mock-chat","provider":"mock-local","model":"fixture-text-1","capabilities":["chat","text","stream","temperature","stop"],"output_cap_max":4096}
+  ],
+  "aliases": [
+    {"id":"chat-local","revision":1,"strategy":"static","targets":[{"deployment":"mock-chat","priority":0}]}
+  ]
+}

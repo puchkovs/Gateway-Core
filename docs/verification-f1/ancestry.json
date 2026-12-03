@@ -1,0 +1,13 @@
+{
+  "command": [
+    "git",
+    "merge-base",
+    "--is-ancestor",
+    "31a7aa3e92d5d3254203549307e8f1e0939be322",
+    "HEAD"
+  ],
+  "exit_code": 0,
+  "seconds": 0.005,
+  "stdout": "",
+  "stderr": ""
+}

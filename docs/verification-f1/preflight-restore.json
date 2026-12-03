@@ -1,0 +1,12 @@
+{
+  "command": [
+    "git",
+    "clone",
+    "/workspace/scratch/cbee6c85627c/f1-preflight.bundle",
+    "/workspace/scratch/cbee6c85627c/f1-preflight"
+  ],
+  "exit_code": 0,
+  "seconds": 0.028,
+  "stdout": "",
+  "stderr": "Cloning into '/workspace/scratch/cbee6c85627c/f1-preflight'...\n"
+}

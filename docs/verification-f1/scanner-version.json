@@ -1,0 +1,10 @@
+{
+  "command": [
+    "govulncheck",
+    "-version"
+  ],
+  "exit_code": 0,
+  "seconds": 2.23,
+  "stdout": "Go: go1.27.4\nScanner: govulncheck@v1.10.0\nDB: https://vuln.go.dev\nDB updated: 2026-11-24 15:56:00 +0000 UTC\n\n",
+  "stderr": ""
+}

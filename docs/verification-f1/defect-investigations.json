@@ -1,0 +1,20 @@
+[
+  {
+    "command": "go test ./internal/api -run TestSlowBody -v",
+    "exit_code": 1,
+    "observed_result": "read tcp localhost: i/o timeout; test duration 2.523s",
+    "resolution": "Do not clear read deadline or drain incomplete bodies before returning an error; subsequent real HTTP test passed"
+  },
+  {
+    "command": "go test ./internal/api -run TestSlowBody -v",
+    "exit_code": 1,
+    "observed_result": "expected504, received500; execution calls0",
+    "resolution": "Classify expired body deadline before net/http cancellation; subsequent full test/race suite passed"
+  },
+  {
+    "command": "go test ./internal/api -run TestEarlyReject -v",
+    "exit_code": 1,
+    "observed_result": "early rejection blocked by unread untrusted body",
+    "resolution": "All errors and unexpected GET bodies close the connection; final regression passed"
+  }
+]

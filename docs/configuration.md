@@ -57,3 +57,8 @@ capabilities require explicit declarations. Incomplete text profiles are rejecte
 F0 minimal examples remain valid offline. Runtime access additionally requires
 canonical random key IDs and trusted versioned peppers supplied by the host.
 Config validation resolves no secret or DNS and is still not full FR-09 acceptance.
+
+examples/f1-policy.json is a valid offline policy example with an empty key list.
+It deliberately grants no usable client credential. It does not start a mock or
+provide a running inference gateway. Runtime keys and peppers are host-supplied;
+there is no default admin or provider secret.

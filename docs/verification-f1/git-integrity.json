@@ -1,0 +1,11 @@
+{
+  "command": [
+    "git",
+    "fsck",
+    "--full"
+  ],
+  "exit_code": 0,
+  "seconds": 0.017,
+  "stdout": "",
+  "stderr": ""
+}

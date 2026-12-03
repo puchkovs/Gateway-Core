@@ -1,0 +1,10 @@
+{
+  "command": [
+    "make",
+    "smoke"
+  ],
+  "exit_code": 0,
+  "seconds": 0.257,
+  "stdout": "go test -count=1 -run '^TestCountedHTTPSmoke$' -v ./internal/testsupport\n=== RUN   TestCountedHTTPSmoke\n--- PASS: TestCountedHTTPSmoke (0.00s)\nPASS\nok  \tgithub.com/puchkovs/gateway-core/internal/testsupport\t0.005s\n",
+  "stderr": ""
+}

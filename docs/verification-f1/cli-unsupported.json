@@ -1,0 +1,10 @@
+{
+  "command": [
+    "bin/gatewaycore",
+    "serve"
+  ],
+  "exit_code": 2,
+  "seconds": 0.002,
+  "stdout": "",
+  "stderr": "unknown command; use gatewaycore help\n"
+}

@@ -1,0 +1,13 @@
+{
+  "command": [
+    "bin/gatewaycore",
+    "config",
+    "validate",
+    "--config",
+    "examples/f1-policy.json"
+  ],
+  "exit_code": 0,
+  "seconds": 0.017,
+  "stdout": "configuration valid (F1 catalog/access descriptors; runtime execution pending)\n",
+  "stderr": ""
+}

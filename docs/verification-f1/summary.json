@@ -1,0 +1,17 @@
+{
+  "source_commit": "56ccdef12d620d7655ad474469088cd48fe5fff0",
+  "source_fingerprint_sha256": "640e6cec3df4b6514beab385857fc329fac4fda3c5cdfae451f849a47059f08c",
+  "leaf_test_cases": 334,
+  "passing_test_events": 352,
+  "top_level_tests_and_fuzz_targets": 47,
+  "seed_cases": 11,
+  "coverage_percent": 81.4,
+  "fuzz_executions": {
+    "config": 24745,
+    "api": 10914,
+    "auth": 161374
+  },
+  "GOMAXPROCS": 4,
+  "remote_ci": "NOT_RUN",
+  "target_laptop": "NOT_RUN"
+}

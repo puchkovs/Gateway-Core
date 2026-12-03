@@ -1,0 +1,19 @@
+{
+  "command": [
+    "go",
+    "test",
+    "./internal/access",
+    "-run",
+    "^$",
+    "-fuzz",
+    "FuzzAuthorization",
+    "-fuzztime",
+    "5s",
+    "-parallel",
+    "2"
+  ],
+  "exit_code": 0,
+  "seconds": 5.61,
+  "stdout": "fuzz: elapsed: 0s, gathering baseline coverage: 0/54 completed\nfuzz: elapsed: 0s, gathering baseline coverage: 54/54 completed, now fuzzing with 2 workers\nfuzz: elapsed: 3s, execs: 89433 (29800/sec), new interesting: 2 (total: 56)\nfuzz: elapsed: 5s, execs: 161374 (34282/sec), new interesting: 4 (total: 58)\nPASS\nok  \tgithub.com/puchkovs/gateway-core/internal/access\t5.117s\n",
+  "stderr": ""
+}

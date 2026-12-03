@@ -1,0 +1,19 @@
+{
+  "command": [
+    "go",
+    "test",
+    "./internal/api",
+    "-run",
+    "^$",
+    "-fuzz",
+    "FuzzChat",
+    "-fuzztime",
+    "5s",
+    "-parallel",
+    "2"
+  ],
+  "exit_code": 0,
+  "seconds": 7.059,
+  "stdout": "fuzz: elapsed: 0s, gathering baseline coverage: 0/70 completed\nfuzz: elapsed: 0s, gathering baseline coverage: 70/70 completed, now fuzzing with 2 workers\nfuzz: elapsed: 3s, execs: 10914 (3636/sec), new interesting: 24 (total: 94)\nfuzz: elapsed: 6s, execs: 10914 (0/sec), new interesting: 24 (total: 94)\nfuzz: elapsed: 6s, execs: 10914 (0/sec), new interesting: 24 (total: 94)\nPASS\nok  \tgithub.com/puchkovs/gateway-core/internal/api\t6.028s\n",
+  "stderr": ""
+}

@@ -1,0 +1,10 @@
+{
+  "command": [
+    "make",
+    "test-race"
+  ],
+  "exit_code": 0,
+  "seconds": 5.175,
+  "stdout": "go test -race -count=1 ./...\n?   \tgithub.com/puchkovs/gateway-core/cmd/gatewaycore\t[no test files]\nok  \tgithub.com/puchkovs/gateway-core/internal/access\t1.060s\nok  \tgithub.com/puchkovs/gateway-core/internal/api\t2.180s\n?   \tgithub.com/puchkovs/gateway-core/internal/app\t[no test files]\nok  \tgithub.com/puchkovs/gateway-core/internal/catalog\t1.018s\nok  \tgithub.com/puchkovs/gateway-core/internal/cli\t1.028s\nok  \tgithub.com/puchkovs/gateway-core/internal/config\t1.158s\nok  \tgithub.com/puchkovs/gateway-core/internal/domain\t1.048s\nok  \tgithub.com/puchkovs/gateway-core/internal/planner\t1.033s\nok  \tgithub.com/puchkovs/gateway-core/internal/strictjson\t1.009s\nok  \tgithub.com/puchkovs/gateway-core/internal/telemetry\t1.013s\nok  \tgithub.com/puchkovs/gateway-core/internal/testsupport\t1.044s\n",
+  "stderr": ""
+}

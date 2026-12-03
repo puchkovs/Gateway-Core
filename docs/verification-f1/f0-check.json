@@ -1,0 +1,10 @@
+{
+  "command": [
+    "make",
+    "check"
+  ],
+  "exit_code": 0,
+  "seconds": 14.009,
+  "stdout": "go vet ./...\ngo test -count=1 ./...\n?   \tgithub.com/puchkovs/gateway-core/cmd/gatewaycore\t[no test files]\nok  \tgithub.com/puchkovs/gateway-core/internal/cli\t0.004s\nok  \tgithub.com/puchkovs/gateway-core/internal/config\t0.018s\nok  \tgithub.com/puchkovs/gateway-core/internal/telemetry\t0.002s\nok  \tgithub.com/puchkovs/gateway-core/internal/testsupport\t0.041s\nmkdir -p bin\ngo build -trimpath -ldflags '-X github.com/puchkovs/gateway-core/internal/cli.Version=development' -o bin/gatewaycore ./cmd/gatewaycore\ngo mod verify\nall modules verified\n",
+  "stderr": ""
+}

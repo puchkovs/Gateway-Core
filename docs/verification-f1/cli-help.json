@@ -1,0 +1,10 @@
+{
+  "command": [
+    "bin/gatewaycore",
+    "--help"
+  ],
+  "exit_code": 0,
+  "seconds": 0.002,
+  "stdout": "Gateway Core (F1 development)\nUsage:\n  gatewaycore version\n  gatewaycore config validate --config PATH\n  gatewaycore help\n  gatewaycore --help\nGC_CONFIG supplies the config path when --config is absent.\nValidation is offline; execution readiness and secret resolution are not checked.\n",
+  "stderr": ""
+}

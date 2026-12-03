@@ -1,0 +1,210 @@
+[
+  {
+    "gate_id": "F1-RESTORE",
+    "status": "PASS",
+    "scope": "Original bundle/checksums/main/10-commit history; F0 regression",
+    "requirements": [
+      "NFR-05"
+    ],
+    "evidence": [
+      "f0-check",
+      "f0-race",
+      "f0-smoke",
+      "f0-verify",
+      "ancestry"
+    ]
+  },
+  {
+    "gate_id": "F1-DOMAIN",
+    "status": "PASS",
+    "scope": "Immutable canonical text, separate system, nullable usage and outcome contracts",
+    "requirements": [
+      "FR-02"
+    ],
+    "evidence": [
+      "TestCanonicalInvariants",
+      "TestUsageAndFinish",
+      "TestUsageDimensions",
+      "TestSystemInstructionIsSeparate",
+      "TestProviderEnvelopeMetadata",
+      "TestImmutablePlan"
+    ]
+  },
+  {
+    "gate_id": "F1-DTO",
+    "status": "PASS",
+    "scope": "Strict gc-chat-1 DTO and unsupported features rejected before planning",
+    "requirements": [
+      "FR-01",
+      "SEC-05"
+    ],
+    "evidence": [
+      "TestChatValidation",
+      "FuzzChat",
+      "TestUnpairedUnicodeInRequest"
+    ]
+  },
+  {
+    "gate_id": "F1-AUTH",
+    "status": "PASS",
+    "scope": "Canonical bearer HMAC, no weak runtime bootstrap, uniform401",
+    "requirements": [
+      "SEC-01"
+    ],
+    "evidence": [
+      "TestBearerAuthentication",
+      "TestRuntimeKeyMaterial",
+      "FuzzAuthorization"
+    ]
+  },
+  {
+    "gate_id": "F1-AUTHZ",
+    "status": "PASS",
+    "scope": "Key/principal/tenant/operation/deployment intersection, deny by default",
+    "requirements": [
+      "SEC-02"
+    ],
+    "evidence": [
+      "TestPoliciesFailClosed",
+      "TestExplicitPolicyValidation"
+    ]
+  },
+  {
+    "gate_id": "F1-CATALOG",
+    "status": "PASS",
+    "scope": "Frozen descriptors, reference integrity and explicit capability profiles",
+    "requirements": [
+      "FR-06",
+      "FR-09"
+    ],
+    "evidence": [
+      "TestFrozenCatalog",
+      "TestInvalidReferencesAndProfiles"
+    ]
+  },
+  {
+    "gate_id": "F1-DISCOVERY",
+    "status": "PASS",
+    "scope": "Authorized deterministic public aliases, no provider I/O or internal metadata",
+    "requirements": [
+      "FR-05"
+    ],
+    "evidence": [
+      "TestDiscoveryAndSurface",
+      "TestDiscoveryUsesPlanPermissions"
+    ]
+  },
+  {
+    "gate_id": "F1-PLAN",
+    "status": "PASS",
+    "scope": "Immutable permitted candidates, priority/static ordering and fixed bounds/revisions",
+    "requirements": [
+      "FR-06"
+    ],
+    "evidence": [
+      "TestCapabilityAwarePlans",
+      "TestImmutablePlan"
+    ]
+  },
+  {
+    "gate_id": "F1-NO-DISPATCH",
+    "status": "PASS",
+    "scope": "Invalid/unauthorized input has zero execution calls and zero localhost upstream hits",
+    "requirements": [
+      "FR-01",
+      "SEC-02"
+    ],
+    "evidence": [
+      "TestRejectedInputNeverDispatches",
+      "TestActualHTTPTransport"
+    ]
+  },
+  {
+    "gate_id": "F1-ERRORS",
+    "status": "PASS",
+    "scope": "Safe schema-shaped error envelope, route/method/profile behavior",
+    "requirements": [
+      "NFR-03",
+      "SEC-03"
+    ],
+    "evidence": [
+      "TestSafeErrorMapping",
+      "TestSafePanicAndNilConsumerResult",
+      "TestDiscoveryAndSurface"
+    ]
+  },
+  {
+    "gate_id": "F1-LIFECYCLE",
+    "status": "PASS",
+    "scope": "Deadline/cancellation and bounded incomplete-body/early-error cleanup",
+    "requirements": [
+      "REL-02",
+      "SEC-05"
+    ],
+    "evidence": [
+      "TestDeadlinesAndCancellation",
+      "TestSlowBodyBoundAndCleanup",
+      "TestEarlyRejectDoesNotDrainUntrustedBody"
+    ]
+  },
+  {
+    "gate_id": "F1-LOGS",
+    "status": "PASS",
+    "scope": "Fixed typed request metadata without raw content or credentials",
+    "requirements": [
+      "FR-10",
+      "SEC-03"
+    ],
+    "evidence": [
+      "TestRejectedInputNeverDispatches",
+      "TestConcurrentRequests",
+      "TestSafeJSONLogs"
+    ]
+  },
+  {
+    "gate_id": "F1-TOOLING",
+    "status": "PASS",
+    "scope": "Format/vet/build/tests/race/fuzz/offline/scans/inventory pass",
+    "requirements": [
+      "NFR-02",
+      "SEC-06"
+    ],
+    "evidence": [
+      "check",
+      "race",
+      "fuzz-config",
+      "fuzz-api",
+      "fuzz-auth",
+      "offline",
+      "vulnerability",
+      "secret-history",
+      "secret-tree",
+      "sbom"
+    ]
+  },
+  {
+    "gate_id": "F1-DOCS",
+    "status": "PASS",
+    "scope": "Schemas, links, dependency direction and all60 IDs/versions agree",
+    "requirements": [
+      "NFR-01",
+      "NFR-05"
+    ],
+    "evidence": [
+      "architecture-doc-audit"
+    ]
+  },
+  {
+    "gate_id": "F1-HANDOFF",
+    "status": "PASS",
+    "scope": "Clean source bundle restoration; final exact handoff rechecked externally",
+    "requirements": [
+      "NFR-05"
+    ],
+    "evidence": [
+      "preflight-check",
+      "preflight-race",
+      "preflight-status"
+    ]
+  }
+]

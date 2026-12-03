@@ -49,3 +49,8 @@ connection, avoiding unbounded net/http drain. Overall timeout is fixed before
 parsing; override only shortens it. Cancellation closes transport through deadline
 and consumer context; injected consumers must honor context. F1 cannot forcibly
 kill a trusted callback that ignores cancellation.
+
+As with F0 configuration, integer DTO fields require integer JSON tokens. There
+is no coercion from strings, booleans, decimal or exponent tokens. Machine schemas
+retain the approved numeric bounds; lexical integer strictness, duplicate rejection
+and UTF-8 byte/depth constraints are additional runtime checks outside JSON Schema.

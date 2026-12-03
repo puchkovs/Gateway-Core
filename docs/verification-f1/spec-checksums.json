@@ -1,0 +1,11 @@
+{
+  "command": [
+    "sha256sum",
+    "-c",
+    "SHA256SUMS"
+  ],
+  "exit_code": 0,
+  "seconds": 0.007,
+  "stdout": "ACCEPTANCE-CRITERIA.md: OK\nACCOUNTING-DESIGN.md: OK\nADR/0001-language.md: OK\nADR/0002-http.md: OK\nADR/0003-domain.md: OK\nADR/0004-adapter.md: OK\nADR/0005-compatibility.md: OK\nADR/0006-routing.md: OK\nADR/0007-replay.md: OK\nADR/0008-stream.md: OK\nADR/0009-state.md: OK\nADR/0010-authentication.md: OK\nADR/0011-quotas.md: OK\nADR/0012-budgets.md: OK\nADR/0013-cache.md: OK\nADR/0014-telemetry.md: OK\nADR/0015-security.md: OK\nADR/0016-testing.md: OK\nADR/0017-deployment.md: OK\nADR/README.md: OK\nAPI-SPECIFICATION.md: OK\nARCHITECTURE.md: OK\nBENCHMARK-PLAN.md: OK\nCACHING-DESIGN.md: OK\nCONFIGURATION.md: OK\nDATA-MODEL.md: OK\nDEPLOYMENT.md: OK\nDIAGRAMS/README.md: OK\nDIAGRAMS/attempt.mmd: OK\nDIAGRAMS/circuit.mmd: OK\nDIAGRAMS/components.mmd: OK\nDIAGRAMS/request-sequence.mmd: OK\nDIAGRAMS/stream.mmd: OK\nIMPLEMENTATION-PLAN.md: OK\nOBSERVABILITY.md: OK\nPROJECT-SPECIFICATION.md: OK\nPROVIDER-CONTRACTS.md: OK\nPROVIDER-WIRE-PROFILES.md: OK\nRATE-LIMITING-DESIGN.md: OK\nREADME.md: OK\nRELIABILITY-DESIGN.md: OK\nREQUIREMENTS.md: OK\nROADMAP.md: OK\nROUTING-DESIGN.md: OK\nSCHEMAS/README.md: OK\nSCHEMAS/chat-request-v1.schema.json: OK\nSCHEMAS/chat-response-v1.schema.json: OK\nSCHEMAS/error.schema.json: OK\nSECURITY.md: OK\nSPECIFICATION-AUDIT.md: OK\nSTACK-EVALUATION.md: OK\nSTANDARDS-AND-API-REFERENCES.md: OK\nSTREAMING-DESIGN.md: OK\nTESTING-STRATEGY.md: OK\nTHREAT-MODEL.md: OK\nopenapi.json: OK\nrequirements.csv: OK\n",
+  "stderr": ""
+}

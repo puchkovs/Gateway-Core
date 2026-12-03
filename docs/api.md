@@ -46,3 +46,10 @@ aliases, owned_by is gateway-core and created=0 is a deterministic unset catalog
 creation time. No provider data is queried. Both models and chat share scope
 intersection, including deployment eligibility; no internal endpoint/key/tenant
 metadata is returned. Discovery does not claim live model availability.
+
+Integer DTO values use integer tokens without decimal/exponent notation; numeric
+strings are not coerced. Server read deadlines require a normal net/http response
+writer (or middleware forwarding ResponseController through Unwrap). Arbitrary
+trusted in-process readers/consumers cannot be forcibly interrupted by Go context.
+Early errors and unexpected GET bodies close the connection instead of draining
+untrusted input. These boundaries are covered by localhost transport tests.

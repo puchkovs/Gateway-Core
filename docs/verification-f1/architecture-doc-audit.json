@@ -1,0 +1,11 @@
+{
+  "schema_count": 4,
+  "examples_valid": 2,
+  "links": "PASS",
+  "requirement_ids_versions": "60/60 PASS",
+  "domain_dependency_direction": "PASS",
+  "runtime_external_modules": 0,
+  "CI_remote": "NOT_RUN",
+  "license_review": "MIT unchanged; retained Go notices; no runtime additions",
+  "status": "PASS"
+}

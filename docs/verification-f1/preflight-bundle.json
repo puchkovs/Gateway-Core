@@ -1,0 +1,13 @@
+{
+  "command": [
+    "git",
+    "bundle",
+    "create",
+    "/workspace/scratch/cbee6c85627c/f1-preflight.bundle",
+    "--all"
+  ],
+  "exit_code": 0,
+  "seconds": 0.025,
+  "stdout": "",
+  "stderr": ""
+}

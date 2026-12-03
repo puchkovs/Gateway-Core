@@ -1,0 +1,68 @@
+[
+  {
+    "threat_id": "T01",
+    "status": "PARTIAL",
+    "implemented": "HMAC/canonical bearer; TestBearerAuthentication",
+    "remaining": "Generation/rotation workflow pending"
+  },
+  {
+    "threat_id": "T02",
+    "status": "PARTIAL",
+    "implemented": "Tenant/principal intersection; TestPoliciesFailClosed",
+    "remaining": "Usage/cache endpoints do not exist yet"
+  },
+  {
+    "threat_id": "T03",
+    "status": "PARTIAL",
+    "implemented": "Frozen permitted candidates; TestCapabilityAwarePlans",
+    "remaining": "Future fallback rechecks pending"
+  },
+  {
+    "threat_id": "T04",
+    "status": "PARTIAL",
+    "implemented": "Unknown endpoint/vision request fields rejected",
+    "remaining": "DNS/rebinding/redirect transport enforcement pending"
+  },
+  {
+    "threat_id": "T05",
+    "status": "PARTIAL",
+    "implemented": "No client auth in consumer plan",
+    "remaining": "Provider/reload transport not implemented"
+  },
+  {
+    "threat_id": "T06",
+    "status": "PARTIAL",
+    "implemented": "Byte/depth/header/read-time/ingress-slot bounds",
+    "remaining": "Stream and production resource acceptance pending"
+  },
+  {
+    "threat_id": "T10",
+    "status": "PARTIAL",
+    "implemented": "Typed safe events/errors; secret canaries",
+    "remaining": "Future telemetry surfaces pending"
+  },
+  {
+    "threat_id": "T12",
+    "status": "PARTIAL",
+    "implemented": "Strict JSON and fuzz; safe panic recovery",
+    "remaining": "No upstream parser exists yet"
+  },
+  {
+    "threat_id": "T14",
+    "status": "PARTIAL",
+    "implemented": "Tools and override fields rejected; no code execution",
+    "remaining": "Application output handling is outside gateway"
+  },
+  {
+    "threat_id": "T15",
+    "status": "PARTIAL",
+    "implemented": "Pinned tools/actions, inventory and local scans",
+    "remaining": "GitHub execution and future dependencies pending"
+  },
+  {
+    "threat_id": "T17",
+    "status": "PARTIAL",
+    "implemented": "net/http wire parsing plus duplicate sensitive headers",
+    "remaining": "Ingress deployment differences need separate tests"
+  }
+]

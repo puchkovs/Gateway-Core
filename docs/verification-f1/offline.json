@@ -1,0 +1,12 @@
+{
+  "command": [
+    "unshare",
+    "-Urn",
+    "python3",
+    "scripts/offline_test.py"
+  ],
+  "exit_code": 0,
+  "seconds": 1.773,
+  "stdout": "External route absent; running tests with loopback only\n?   \tgithub.com/puchkovs/gateway-core/cmd/gatewaycore\t[no test files]\nok  \tgithub.com/puchkovs/gateway-core/internal/access\t0.005s\nok  \tgithub.com/puchkovs/gateway-core/internal/api\t1.125s\n?   \tgithub.com/puchkovs/gateway-core/internal/app\t[no test files]\nok  \tgithub.com/puchkovs/gateway-core/internal/catalog\t0.005s\nok  \tgithub.com/puchkovs/gateway-core/internal/cli\t0.009s\nok  \tgithub.com/puchkovs/gateway-core/internal/config\t0.024s\nok  \tgithub.com/puchkovs/gateway-core/internal/domain\t0.003s\nok  \tgithub.com/puchkovs/gateway-core/internal/planner\t0.007s\nok  \tgithub.com/puchkovs/gateway-core/internal/strictjson\t0.002s\nok  \tgithub.com/puchkovs/gateway-core/internal/telemetry\t0.003s\nok  \tgithub.com/puchkovs/gateway-core/internal/testsupport\t0.029s\n",
+  "stderr": ""
+}
