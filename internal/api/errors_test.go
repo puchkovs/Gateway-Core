@@ -23,6 +23,10 @@ func TestSafeErrorMapping(t *testing.T) {
 		err    error
 		status int
 	}{a, 502})
+	tests = append(tests, struct {
+		err    error
+		status int
+	}{&a, 502})
 	id, e := domain.NewRequestID()
 	if e != nil {
 		t.Fatal(e)

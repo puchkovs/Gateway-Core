@@ -34,6 +34,10 @@ func safeError(err error) *domain.Error {
 	if errors.As(err, &attempt) {
 		return domain.Err(attempt.Code())
 	}
+	var pointer *domain.AttemptError
+	if errors.As(err, &pointer) && pointer != nil {
+		return domain.Err(pointer.Code())
+	}
 	return domain.Err(domain.Internal)
 }
 func status(code domain.Code) int {
