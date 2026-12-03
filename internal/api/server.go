@@ -125,7 +125,13 @@ func (f *Foundation) handle(w http.ResponseWriter, r *http.Request, management b
 	code := domain.Internal
 	httpStatus := 500
 	op := domain.Operation("")
-	fail := func(err error) { code = safeError(err).Code(); httpStatus = writeError(w, id, err) }
+	fail := func(err error) {
+		// Early rejections must not block while net/http drains an incomplete body.
+		r.Close = true
+		w.Header().Set("Connection", "close")
+		code = safeError(err).Code()
+		httpStatus = writeError(w, id, err)
+	}
 	defer func() {
 		if recover() != nil {
 			fail(domain.Err(domain.Internal))
@@ -157,6 +163,10 @@ func (f *Foundation) handle(w http.ResponseWriter, r *http.Request, management b
 		w.Header().Set("Allow", method)
 		fail(domain.Err(domain.MethodNotAllowed))
 		return
+	}
+	if method == "GET" && (r.ContentLength != 0 || len(r.TransferEncoding) > 0) {
+		r.Close = true
+		w.Header().Set("Connection", "close")
 	}
 	timeout, e := f.headers(r)
 	if e != nil {

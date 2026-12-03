@@ -342,3 +342,37 @@ func TestSlowBodyBoundAndCleanup(t *testing.T) {
 	conn.Close()
 	s.Close()
 }
+
+func TestEarlyRejectDoesNotDrainUntrustedBody(t *testing.T) {
+	var logs bytes.Buffer
+	a, _ := foundation(t, nil, &logs)
+	s := httptest.NewUnstartedServer(a.PublicHandler())
+	s.Config = a.Server(false)
+	s.Start()
+	defer s.Close()
+	for _, tt := range []struct {
+		method, path string
+		status       int
+	}{{"POST", "/v1/chat/completions", 401}, {"POST", "/unknown", 404}, {"GET", "/healthz", 200}} {
+		conn, e := net.DialTimeout("tcp", s.Listener.Addr().String(), time.Second)
+		if e != nil {
+			t.Fatal(e)
+		}
+		_ = conn.SetDeadline(time.Now().Add(time.Second))
+		_, e = fmt.Fprintf(conn, "%s %s HTTP/1.1\r\nHost: local\r\nContent-Type: application/json\r\nContent-Length: 100\r\n\r\n{", tt.method, tt.path)
+		if e != nil {
+			conn.Close()
+			t.Fatal(e)
+		}
+		resp, e := http.ReadResponse(bufio.NewReader(conn), nil)
+		if e != nil {
+			conn.Close()
+			t.Fatal("early response blocked by body drain", e)
+		}
+		resp.Body.Close()
+		conn.Close()
+		if resp.StatusCode != tt.status {
+			t.Fatal(resp.StatusCode)
+		}
+	}
+}

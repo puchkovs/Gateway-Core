@@ -2,6 +2,7 @@ package planner_test
 
 import (
 	"context"
+	"fmt"
 	"github.com/puchkovs/gateway-core/internal/access"
 	"github.com/puchkovs/gateway-core/internal/catalog"
 	"github.com/puchkovs/gateway-core/internal/domain"
@@ -116,8 +117,11 @@ func TestCapabilityAwarePlans(t *testing.T) {
 			if name == "deployment_filter" && plan.Candidates()[0].ID() != "d-b" {
 				t.Fatal("forbidden candidate retained")
 			}
-			if strings.Contains(plan.ConfigRevision(), f.KeyA) {
-				t.Fatal("secret plan")
+			representation := fmt.Sprintf("%#v", plan)
+			for _, secret := range []string{f.KeyA, string(f.Peppers[1]), f.Config.Providers[0].BaseURL, "GC_FIXTURE_PEPPER"} {
+				if strings.Contains(representation, secret) {
+					t.Fatal("credential or endpoint in request plan")
+				}
 			}
 			var wg sync.WaitGroup
 			for i := 0; i < 16; i++ {
