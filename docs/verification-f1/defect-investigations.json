@@ -12,9 +12,9 @@
     "resolution": "Classify expired body deadline before net/http cancellation; subsequent full test/race suite passed"
   },
   {
-    "command": "go test ./internal/api -run TestEarlyReject -v",
+    "command": "go test ./internal/api -run 'TestEarlyReject|TestSlowBody' -v",
     "exit_code": 1,
-    "observed_result": "early rejection blocked by unread untrusted body",
+    "observed_result": "early response blocked by body drain; TestEarlyRejectDoesNotDrainUntrustedBody failed after1.51s",
     "resolution": "All errors and unexpected GET bodies close the connection; final regression passed"
   }
 ]
