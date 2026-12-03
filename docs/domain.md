@@ -4,7 +4,8 @@ internal/domain imports only the standard library, without HTTP, SQL, config,
 telemetry or providers. Typed IDs, Operation and ProtocolProfile are distinct.
 NewRequestID uses128 random bits; NewRequest validates gateway identity and chat.
 Message, ChatRequest, CapabilityProfile and RequestPlan keep state private and
-copy every supplied/returned slice. Temperature values are copied. Plans bind the
+copy every supplied/returned slice. Temperature values are copied. System instruction is separated from ordinary
+user/assistant messages during DTO conversion. Plans bind the
 request/principal/tenant, config/alias revisions, required capabilities, ordered
 eligible candidates, attempt count, safe_only policy, deadline and gc-chat-1.
 Pricing revision is explicitly absent in Alpha. No credentials or endpoint refs

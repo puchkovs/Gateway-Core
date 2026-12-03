@@ -78,9 +78,18 @@ func ParseChat(r io.Reader, maxBytes, depth int) (domain.ChatRequest, error) {
 		return domain.ChatRequest{}, domain.WithParam(domain.InvalidRequest, "stream_options")
 	}
 	messages := make([]domain.Message, 0, len(d.Messages))
-	for _, m := range d.Messages {
+	var system *string
+	for index, m := range d.Messages {
 		if m.Role == nil || m.Content == nil {
 			return domain.ChatRequest{}, domain.WithParam(domain.InvalidRequest, "messages")
+		}
+		if *m.Role == "system" {
+			if index != 0 {
+				return domain.ChatRequest{}, domain.WithParam(domain.InvalidRequest, "messages")
+			}
+			v := *m.Content
+			system = &v
+			continue
 		}
 		msg, e := domain.NewMessage(domain.MessageRole(*m.Role), *m.Content)
 		if e != nil {
@@ -109,7 +118,7 @@ func ParseChat(r io.Reader, maxBytes, depth int) (domain.ChatRequest, error) {
 		}
 	}
 	usage := d.StreamOptions != nil && d.StreamOptions.IncludeUsage != nil && *d.StreamOptions.IncludeUsage
-	c, e := domain.NewChat(domain.ChatInput{Model: domain.ModelAlias(*d.Model), Messages: messages, OutputCap: *cap, Stream: stream, Temperature: d.Temperature, Stop: stops, IncludeUsage: usage})
+	c, e := domain.NewChat(domain.ChatInput{SystemInstruction: system, Model: domain.ModelAlias(*d.Model), Messages: messages, OutputCap: *cap, Stream: stream, Temperature: d.Temperature, Stop: stops, IncludeUsage: usage})
 	if e != nil {
 		return domain.ChatRequest{}, domain.Err(domain.InvalidRequest)
 	}

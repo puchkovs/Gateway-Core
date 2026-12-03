@@ -72,16 +72,17 @@ func ParseFinish(s string) FinishReason {
 }
 
 type ChatResult struct {
-	content string
-	finish  FinishReason
-	usage   Usage
+	servedModel, providerRequestID string
+	content                        string
+	finish                         FinishReason
+	usage                          Usage
 }
 
 func NewChatResult(content string, finish FinishReason, usage Usage) (ChatResult, error) {
 	if !utf8.ValidString(content) || len(content) > 1048576 || ParseFinish(string(finish)) != finish && finish != FinishUnknown {
 		return ChatResult{}, Err(InvalidRequest)
 	}
-	return ChatResult{content, finish, usage}, nil
+	return ChatResult{content: content, finish: finish, usage: usage}, nil
 }
 func (r ChatResult) Content() string      { return r.content }
 func (r ChatResult) Finish() FinishReason { return r.finish }
@@ -118,3 +119,27 @@ func (u Usage) InputUncached() Count     { return u.uncached }
 func (u Usage) CacheWrite() Count        { return u.cacheWrite }
 func (u Usage) Revision() int64          { return u.revision }
 func (u Usage) ContractRevision() string { return u.contract }
+
+// ChatResultData is a typed text-result envelope for later single-attempt adapters.
+type ChatResultData struct {
+	Content           string
+	Finish            FinishReason
+	Usage             Usage
+	ServedModel       string
+	ProviderRequestID string
+}
+
+func NewChatResultData(d ChatResultData) (ChatResult, error) {
+	r, e := NewChatResult(d.Content, d.Finish, d.Usage)
+	if e != nil {
+		return ChatResult{}, e
+	}
+	if len(d.ServedModel) > 256 || !utf8.ValidString(d.ServedModel) || d.ProviderRequestID != "" && !ValidID(d.ProviderRequestID) {
+		return ChatResult{}, Err(InvalidRequest)
+	}
+	r.servedModel = d.ServedModel
+	r.providerRequestID = d.ProviderRequestID
+	return r, nil
+}
+func (r ChatResult) ServedModel() string       { return r.servedModel }
+func (r ChatResult) ProviderRequestID() string { return r.providerRequestID }

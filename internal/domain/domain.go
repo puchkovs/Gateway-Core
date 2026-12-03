@@ -60,7 +60,7 @@ type Message struct {
 }
 
 func NewMessage(role MessageRole, content string) (Message, error) {
-	if (role != System && role != User && role != Assistant) || !utf8.ValidString(content) || len(content) > 262144 {
+	if (role != User && role != Assistant) || !utf8.ValidString(content) || len(content) > 262144 {
 		return Message{}, Err(InvalidRequest)
 	}
 	return Message{role, content}, nil
@@ -69,15 +69,17 @@ func (m Message) Role() MessageRole { return m.role }
 func (m Message) Content() string   { return m.content }
 
 type ChatInput struct {
-	Model        ModelAlias
-	Messages     []Message
-	OutputCap    int
-	Stream       bool
-	Temperature  *float64
-	Stop         []string
-	IncludeUsage bool
+	SystemInstruction *string
+	Model             ModelAlias
+	Messages          []Message
+	OutputCap         int
+	Stream            bool
+	Temperature       *float64
+	Stop              []string
+	IncludeUsage      bool
 }
 type ChatRequest struct {
+	system       *string
 	model        ModelAlias
 	messages     []Message
 	outputCap    int
@@ -88,15 +90,24 @@ type ChatRequest struct {
 }
 
 func NewChat(in ChatInput) (ChatRequest, error) {
-	if !ValidID(string(in.Model)) || len(in.Messages) < 1 || len(in.Messages) > 256 || in.OutputCap < 1 || in.OutputCap > 4096 || len(in.Stop) > 4 || (!in.Stream && in.IncludeUsage) {
+	if !ValidID(string(in.Model)) || (len(in.Messages) == 0 && in.SystemInstruction == nil) || len(in.Messages) > 256 || (in.SystemInstruction != nil && len(in.Messages) > 255) || in.OutputCap < 1 || in.OutputCap > 4096 || len(in.Stop) > 4 || (!in.Stream && in.IncludeUsage) {
 		return ChatRequest{}, Err(InvalidRequest)
 	}
 	total := 0
-	for i, m := range in.Messages {
-		if _, e := NewMessage(m.role, m.content); e != nil || m.role == System && i != 0 {
+	for _, m := range in.Messages {
+		if _, e := NewMessage(m.role, m.content); e != nil {
 			return ChatRequest{}, Err(InvalidRequest)
 		}
 		total += len(m.content)
+	}
+	var system *string
+	if in.SystemInstruction != nil {
+		v := *in.SystemInstruction
+		if !utf8.ValidString(v) || len(v) > 262144 {
+			return ChatRequest{}, Err(InvalidRequest)
+		}
+		total += len(v)
+		system = &v
 	}
 	if total > 262144 {
 		return ChatRequest{}, Err(ResourceLimit)
@@ -114,7 +125,13 @@ func NewChat(in ChatInput) (ChatRequest, error) {
 			return ChatRequest{}, Err(InvalidRequest)
 		}
 	}
-	return ChatRequest{in.Model, slices.Clone(in.Messages), in.OutputCap, in.Stream, temp, slices.Clone(in.Stop), in.IncludeUsage}, nil
+	return ChatRequest{system: system, model: in.Model, messages: slices.Clone(in.Messages), outputCap: in.OutputCap, stream: in.Stream, temperature: temp, stop: slices.Clone(in.Stop), includeUsage: in.IncludeUsage}, nil
+}
+func (c ChatRequest) SystemInstruction() (string, bool) {
+	if c.system == nil {
+		return "", false
+	}
+	return *c.system, true
 }
 func (c ChatRequest) Model() ModelAlias   { return c.model }
 func (c ChatRequest) Messages() []Message { return slices.Clone(c.messages) }
@@ -129,7 +146,7 @@ func (c ChatRequest) Temperature() (float64, bool) {
 func (c ChatRequest) Stop() []string     { return slices.Clone(c.stop) }
 func (c ChatRequest) IncludeUsage() bool { return c.includeUsage }
 func (c ChatRequest) Valid() bool {
-	_, e := NewChat(ChatInput{c.model, c.messages, c.outputCap, c.stream, c.temperature, c.stop, c.includeUsage})
+	_, e := NewChat(ChatInput{SystemInstruction: c.system, Model: c.model, Messages: c.messages, OutputCap: c.outputCap, Stream: c.stream, Temperature: c.temperature, Stop: c.stop, IncludeUsage: c.includeUsage})
 	return e == nil
 }
 

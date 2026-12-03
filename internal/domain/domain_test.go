@@ -21,7 +21,7 @@ func chat(t *testing.T) domain.ChatRequest {
 	return r
 }
 func TestCanonicalInvariants(t *testing.T) {
-	for _, role := range []domain.MessageRole{domain.User, domain.Assistant, domain.System} {
+	for _, role := range []domain.MessageRole{domain.User, domain.Assistant} {
 		if _, e := domain.NewMessage(role, ""); e != nil {
 			t.Fatal(e)
 		}
@@ -36,8 +36,7 @@ func TestCanonicalInvariants(t *testing.T) {
 		t.Fatal("mutable messages")
 	}
 	invalid := []domain.ChatInput{{Model: "bad/id", Messages: base.Messages(), OutputCap: 1}, {Model: "a", OutputCap: 1}, {Model: "a", Messages: base.Messages(), OutputCap: 0}, {Model: "a", Messages: base.Messages(), OutputCap: 4097}, {Model: "a", Messages: base.Messages(), OutputCap: 1, IncludeUsage: true}}
-	sys, _ := domain.NewMessage(domain.System, "s")
-	invalid = append(invalid, domain.ChatInput{Model: "a", Messages: []domain.Message{msg[0], sys}, OutputCap: 1})
+
 	for i, in := range invalid {
 		if _, e := domain.NewChat(in); e == nil {
 			t.Fatalf("invalid input %d", i)
@@ -172,5 +171,47 @@ func TestUsageDimensions(t *testing.T) {
 	}
 	if _, e := domain.NewUsageData(domain.UsageData{InputTotal: cached, InputUncached: total, Quality: domain.UsageReported}); e == nil {
 		t.Fatal("inconsistent dimensions")
+	}
+}
+
+func TestSystemInstructionIsSeparate(t *testing.T) {
+	m, e := domain.NewMessage(domain.User, "u")
+	if e != nil {
+		t.Fatal(e)
+	}
+	system := "s"
+	c, e := domain.NewChat(domain.ChatInput{SystemInstruction: &system, Model: "a", Messages: []domain.Message{m}, OutputCap: 1})
+	if e != nil {
+		t.Fatal(e)
+	}
+	system = "changed"
+	if text, ok := c.SystemInstruction(); !ok || text != "s" || len(c.Messages()) != 1 || c.Messages()[0].Role() != domain.User || !c.Valid() {
+		t.Fatal("system instruction mixed with ordinary messages")
+	}
+	if _, e := domain.NewMessage(domain.System, "s"); e == nil {
+		t.Fatal("system role admitted into canonical ordinary messages")
+	}
+}
+
+func TestProviderEnvelopeMetadata(t *testing.T) {
+	r, e := domain.NewChatResultData(domain.ChatResultData{Content: "fixture", Finish: domain.FinishStop, ServedModel: "fixture-model", ProviderRequestID: "req_fixture"})
+	if e != nil || r.ServedModel() != "fixture-model" || r.ProviderRequestID() != "req_fixture" {
+		t.Fatal(e)
+	}
+	wait := time.Second
+	usage := domain.Usage{}
+	a, e := domain.NewAttemptErrorData(domain.AttemptErrorData{Code: domain.UpstreamAuth, Certainty: domain.Rejected, Send: domain.Sent, HTTPStatus: 401, Stage: domain.StageHeaders, RetryAfter: &wait, Usage: &usage, ProviderRequestID: "req_fixture"})
+	if e != nil {
+		t.Fatal(e)
+	}
+	wait = 0
+	if v, ok := a.HTTPStatus(); !ok || v != 401 {
+		t.Fatal("status lost")
+	}
+	if v, ok := a.RetryAfter(); !ok || v != time.Second {
+		t.Fatal("mutable retry metadata")
+	}
+	if _, ok := a.Usage(); !ok || a.Stage() != domain.StageHeaders || a.ProviderRequestID() != "req_fixture" {
+		t.Fatal("metadata lost")
 	}
 }

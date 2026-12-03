@@ -107,3 +107,33 @@ func FuzzAuthorization(f *testing.F) {
 		}
 	})
 }
+
+func TestRuntimeKeyMaterial(t *testing.T) {
+	for _, name := range []string{"missing-pepper", "short-pepper", "label-id", "uppercase-id"} {
+		t.Run(name, func(t *testing.T) {
+			f := testsupport.IdentityFixture(t)
+			switch name {
+			case "missing-pepper":
+				f.Peppers = nil
+			case "short-pepper":
+				f.Peppers[1] = []byte("short")
+			case "label-id":
+				f.Config.Keys[0].ID = "legacy-label"
+			case "uppercase-id":
+				f.Config.Keys[0].ID = strings.Repeat("AB", 16)
+			}
+			if _, e := access.New(f.Config, f.Peppers); e == nil {
+				t.Fatal("unsafe runtime key bootstrap accepted")
+			}
+		})
+	}
+	f := testsupport.IdentityFixture(t)
+	s, e := access.New(f.Config, f.Peppers)
+	if e != nil {
+		t.Fatal(e)
+	}
+	wrong := strings.Split(f.KeyA, ".")[0] + "." + strings.Split(f.KeyB, ".")[1]
+	if _, e := s.Authenticate([]string{"Bearer " + wrong}); e == nil {
+		t.Fatal("incorrect secret accepted for known key ID")
+	}
+}

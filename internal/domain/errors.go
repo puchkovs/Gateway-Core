@@ -1,5 +1,7 @@
 package domain
 
+import "time"
+
 type Code uint8
 
 const (
@@ -116,18 +118,94 @@ const (
 )
 
 type AttemptError struct {
-	code      Code
-	certainty ExecutionCertainty
-	send      SendState
+	httpStatus        int
+	stage             AttemptStage
+	retryAfter        *time.Duration
+	usage             *Usage
+	providerRequestID string
+	code              Code
+	certainty         ExecutionCertainty
+	send              SendState
 }
 
 func NewAttemptError(code Code, certainty ExecutionCertainty, send SendState) (AttemptError, error) {
 	if (code != UpstreamAuth && code != UpstreamProtocol && code != OutcomeUnknown && code != DeadlineExceeded) || certainty > Completed || send > Sent || certainty == NotDispatched && send != NotSent || certainty == Completed && send != Sent {
 		return AttemptError{}, Err(InvalidRequest)
 	}
-	return AttemptError{code, certainty, send}, nil
+	return AttemptError{code: code, certainty: certainty, send: send}, nil
 }
 func (a AttemptError) Code() Code                    { return a.code }
 func (a AttemptError) Certainty() ExecutionCertainty { return a.certainty }
 func (a AttemptError) SendState() SendState          { return a.send }
 func (a AttemptError) Error() string                 { return Err(a.code).Error() }
+
+type AttemptStage string
+
+const (
+	StageUnknown AttemptStage = "unknown"
+	StageDial    AttemptStage = "dial"
+	StageTLS     AttemptStage = "tls"
+	StageHeaders AttemptStage = "headers"
+	StageBody    AttemptStage = "body"
+)
+
+type AttemptErrorData struct {
+	Code              Code
+	Certainty         ExecutionCertainty
+	Send              SendState
+	HTTPStatus        int
+	Stage             AttemptStage
+	RetryAfter        *time.Duration
+	Usage             *Usage
+	ProviderRequestID string
+}
+
+func NewAttemptErrorData(d AttemptErrorData) (AttemptError, error) {
+	a, e := NewAttemptError(d.Code, d.Certainty, d.Send)
+	if e != nil {
+		return AttemptError{}, e
+	}
+	if d.HTTPStatus != 0 && (d.HTTPStatus < 100 || d.HTTPStatus > 599) || d.ProviderRequestID != "" && !ValidID(d.ProviderRequestID) {
+		return AttemptError{}, Err(InvalidRequest)
+	}
+	switch d.Stage {
+	case StageUnknown, StageDial, StageTLS, StageHeaders, StageBody:
+	default:
+		return AttemptError{}, Err(InvalidRequest)
+	}
+	a.httpStatus = d.HTTPStatus
+	a.stage = d.Stage
+	a.providerRequestID = d.ProviderRequestID
+	if d.RetryAfter != nil {
+		v := *d.RetryAfter
+		if v < 0 {
+			return AttemptError{}, Err(InvalidRequest)
+		}
+		a.retryAfter = &v
+	}
+	if d.Usage != nil {
+		v := *d.Usage
+		a.usage = &v
+	}
+	return a, nil
+}
+func (a AttemptError) HTTPStatus() (int, bool) { return a.httpStatus, a.httpStatus != 0 }
+func (a AttemptError) Stage() AttemptStage {
+	if a.stage == "" {
+		return StageUnknown
+	}
+	return a.stage
+}
+func (a AttemptError) RetryAfter() (time.Duration, bool) {
+	if a.retryAfter == nil {
+		return 0, false
+	}
+	return *a.retryAfter, true
+}
+func (a AttemptError) Usage() (Usage, bool) {
+	if a.usage == nil {
+		return Usage{}, false
+	}
+	return *a.usage, true
+}
+func (a AttemptError) ProviderRequestID() string { return a.providerRequestID }
