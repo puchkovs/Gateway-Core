@@ -39,7 +39,7 @@ func TestCommands(t *testing.T) {
 		{"missing_flag_value", []string{"config", "validate", "--config"}, good, 2, "missing_path"},
 		{"unknown_flag", []string{"config", "validate", "--secret-canary"}, good, 2, "invalid_arguments"},
 		{"duplicate_flag", []string{"config", "validate", "--config", good, "--config", bad}, "", 2, "invalid_arguments"},
-		{"serve", []string{"serve"}, "", 2, "unknown command"},
+		{"serve", []string{"serve"}, "", 2, "missing_path"},
 		{"extra_version", []string{"version", "secret-canary"}, "", 2, "unknown command"},
 	}
 	for _, tt := range tests {

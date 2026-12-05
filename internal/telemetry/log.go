@@ -3,6 +3,7 @@ package telemetry
 
 import (
 	"errors"
+	"fmt"
 	"github.com/puchkovs/gateway-core/internal/domain"
 	"io"
 	"log/slog"
@@ -11,7 +12,10 @@ import (
 
 // Logger intentionally exposes no arbitrary message, attribute or error sink.
 // This limits the F0 surface to fixed events; it is not a general redactor.
-type Logger struct{ log *slog.Logger }
+type Logger struct {
+	log     *slog.Logger
+	metrics *metrics
+}
 type Event uint8
 
 const (
@@ -33,7 +37,7 @@ func New(w io.Writer, level string) (*Logger, error) {
 	default:
 		return nil, errors.New("logging: invalid_level")
 	}
-	return &Logger{log: slog.New(slog.NewJSONHandler(w, &slog.HandlerOptions{Level: l}))}, nil
+	return &Logger{metrics: newMetrics(), log: slog.New(slog.NewJSONHandler(w, &slog.HandlerOptions{Level: l}))}, nil
 }
 func (l *Logger) Record(e Event) {
 	switch e {
@@ -68,6 +72,20 @@ func (l *Logger) Request(id domain.RequestID, op domain.Operation, outcome domai
 	if outcome == 0 {
 		code = "success"
 	}
+	if op == domain.Chat && outcome != domain.InvalidAPIKey {
+		l.metrics.add("gateway_requests_total", fmt.Sprintf("outcome=%q", code), 1)
+		l.metrics.observe("gateway_request_duration_seconds", "", latency)
+	}
+	switch outcome {
+	case domain.GatewayConcurrencyLimit, domain.GatewayOverloaded, domain.GatewayRateLimit:
+		l.metrics.add("gateway_admission_rejections_total", fmt.Sprintf("reason=%q", code), 1)
+	case domain.DeadlineExceeded, domain.UpstreamTimeout:
+		l.metrics.add("gateway_deadline_exhausted_total", "", 1)
+	case domain.InvalidAPIKey:
+		if op == domain.Chat {
+			l.metrics.add("gateway_auth_denials_total", "", 1)
+		}
+	}
 	l.log.Info("request_completed", slog.String("request_id", string(id)), slog.String("operation", operation), slog.String("outcome", code), slog.Int("http_status", status), slog.Float64("duration_seconds", latency.Seconds()))
 }
 
@@ -100,6 +118,16 @@ func (l *Logger) Stream(id domain.RequestID, o domain.StreamOutcome) {
 	code := o.Code.String()
 	if o.Code == 0 {
 		code = "success"
+	}
+	l.metrics.add("gateway_streams_total", fmt.Sprintf("outcome=%q", code), 1)
+	if o.FirstTextLatency > 0 {
+		l.metrics.observe("gateway_ttft_seconds", "", o.FirstTextLatency)
+	}
+	if o.UpstreamTTFT > 0 {
+		l.metrics.observe("gateway_upstream_ttft_seconds", "", o.UpstreamTTFT)
+	}
+	if o.UpstreamDuration > 0 {
+		l.metrics.observe("gateway_upstream_duration_seconds", "", o.UpstreamDuration)
 	}
 	l.log.Info("stream_completed", slog.String("request_id", string(id)), slog.String("outcome", code),
 		slog.Int("certainty", int(o.Certainty)), slog.Int("delivery", int(o.Delivery)),
@@ -149,6 +177,23 @@ func (l *Logger) RouteAttempt(id domain.RequestID, ordinal int, fallback, stream
 			status, _ = attempt.HTTPStatus()
 		}
 	}
+	l.metrics.add("gateway_attempt_allocations_total", "", 1)
+	if send != domain.NotSent {
+		l.metrics.add("gateway_attempts_total", "", 1)
+		if !streamOpened {
+			l.metrics.observe("gateway_upstream_duration_seconds", "", duration)
+		}
+	}
+	if ordinal > 1 {
+		l.metrics.add("gateway_retries_total", "", 1)
+	}
+	if fallback {
+		l.metrics.add("gateway_fallbacks_total", "", 1)
+	}
+	if err != nil && send != domain.NotSent {
+		l.metrics.add("gateway_provider_errors_total", fmt.Sprintf("code=%q", code), 1)
+	}
+	l.metrics.observe("gateway_attempt_duration_seconds", "", duration)
 	l.log.Info("attempt_completed", slog.String("request_id", string(id)), slog.Int("attempt", ordinal),
 		slog.Bool("retry", ordinal > 1), slog.Bool("fallback", fallback), slog.String("outcome", code),
 		slog.Int("certainty", int(certainty)), slog.Int("send_state", int(send)), slog.String("stage", string(stage)), slog.Int("upstream_status", status), slog.Int("active_requests", active), slog.Float64("duration_seconds", duration.Seconds()))

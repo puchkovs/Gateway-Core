@@ -2,3 +2,5 @@
 /coverage.out
 /coverage.html
 /.tools/
+
+__pycache__/

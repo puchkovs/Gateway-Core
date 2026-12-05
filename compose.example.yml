@@ -1,0 +1,19 @@
+services:
+  gateway:
+    build: .
+    read_only: true
+    init: true
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - "${GC_CONFIG_FILE:?set GC_CONFIG_FILE}:/config/gateway.json:ro"
+    environment:
+      GC_KEY_PEPPER: "${GC_KEY_PEPPER:?set GC_KEY_PEPPER}"
+      GC_PROVIDER_TOKEN: "${GC_PROVIDER_TOKEN:-}"
+    stop_grace_period: 35s
+    cpus: 2
+    mem_limit: 512m
+    pids_limit: 256
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]

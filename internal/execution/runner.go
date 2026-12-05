@@ -68,6 +68,8 @@ func New(c config.Config, snapshot *catalog.Snapshot, logger *telemetry.Logger) 
 	return r, nil
 }
 
+func (r *Runner) AdmissionCounts() (int, int) { return r.admission.counts() }
+
 func (r *Runner) CloseIdleConnections() { r.transport.CloseIdleConnections() }
 
 type retainThroughDelivery struct{}
@@ -232,7 +234,11 @@ func (r *Runner) attempt(ctx context.Context, b binding, chat domain.ChatRequest
 	if int64(len(body)) > r.bodyLimit {
 		return empty, attemptError(domain.UpstreamProtocol, domain.CertaintyUnknown, domain.Sent, domain.StageBody, resp.StatusCode, nil, id)
 	}
+	startDecode := time.Now()
 	result, err := b.adapter.Decode(body, id)
+	if r.logger != nil {
+		r.logger.Stage("normalize", time.Since(startDecode))
+	}
 	if err != nil || result.Finish() == domain.FinishError {
 		return empty, attemptError(domain.UpstreamProtocol, domain.CertaintyUnknown, domain.Sent, domain.StageBody, resp.StatusCode, nil, id)
 	}

@@ -1,0 +1,11 @@
+**
+!Dockerfile
+!LICENSE
+!go.mod
+!cmd/
+!cmd/**
+!internal/
+!internal/**
+!docs/
+!docs/notices/
+!docs/notices/**

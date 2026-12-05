@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/puchkovs/gateway-core/internal/domain"
+	"github.com/puchkovs/gateway-core/internal/telemetry"
 )
 
 type streamPhase uint8
@@ -98,9 +99,14 @@ type streamWriter struct {
 	control *http.ResponseController
 	timeout time.Duration
 	ctx     context.Context
+	logger  *telemetry.Logger
 }
 
 func (w streamWriter) write(data []byte) error {
+	started := time.Now()
+	if w.logger != nil {
+		defer func() { w.logger.WriteWait(time.Since(started)) }()
+	}
 	if err := w.ctx.Err(); err != nil {
 		return err
 	}
@@ -151,6 +157,9 @@ func (f *Foundation) serveStream(ctx context.Context, w http.ResponseWriter, pla
 		outcome.Cancelled = ctx.Err() == context.Canceled
 		if stream != nil {
 			outcome.CleanupFailed = stream.Close() != nil
+			if outcome.UpstreamDuration == 0 {
+				outcome.UpstreamDuration = time.Since(stream.Start().AttemptAt)
+			}
 		}
 		if f.logger != nil {
 			f.logger.Stream(request.ID(), outcome)
@@ -168,7 +177,7 @@ func (f *Foundation) serveStream(ctx context.Context, w http.ResponseWriter, pla
 	if err := control.SetWriteDeadline(time.Time{}); err != nil {
 		return domain.Internal, domain.Err(domain.Internal)
 	}
-	writer := streamWriter{w, control, time.Duration(f.streamSettings.WriteIdleMs) * time.Millisecond, ctx}
+	writer := streamWriter{w, control, time.Duration(f.streamSettings.WriteIdleMs) * time.Millisecond, ctx, f.logger}
 	chunk := streamChunk{ID: "chatcmpl_" + string(request.ID()), Object: "chat.completion.chunk", Created: max(0, started.Unix()), Model: request.Chat().Model()}
 	var state lifecycle
 	writtenRole := false
@@ -186,6 +195,9 @@ func (f *Foundation) serveStream(ctx context.Context, w http.ResponseWriter, pla
 		priorRefusal := state.refusal
 		if ev.Finish != "" && (priorRefusal || ev.Refusal) && (ev.Finish == domain.FinishStop || ev.Finish == domain.FinishLength) {
 			ev.Finish = domain.FinishFilter
+		}
+		if outcome.UpstreamTTFT == 0 && (ev.Text != "" || ev.Refusal || ev.Finish != "") {
+			outcome.UpstreamTTFT = time.Since(stream.Start().AttemptAt)
 		}
 		if err = state.accept(ev); err != nil {
 			return fail(err)
@@ -224,6 +236,9 @@ func (f *Foundation) serveStream(ctx context.Context, w http.ResponseWriter, pla
 			if err = writer.json(chunk); err != nil {
 				return domain.Cancelled, err
 			}
+			if outcome.FirstTextLatency == 0 {
+				outcome.FirstTextLatency = time.Since(started)
+			}
 		}
 		if ev.Finish != "" {
 			chunk.Choices = []streamChoice{{Finish: &ev.Finish}}
@@ -235,8 +250,12 @@ func (f *Foundation) serveStream(ctx context.Context, w http.ResponseWriter, pla
 			continue
 		}
 		outcome.Certainty = domain.Completed
+		outcome.UpstreamDuration = time.Since(stream.Start().AttemptAt)
 		if state.usage != nil {
 			outcome.Usage = state.usage.Completeness()
+			if f.logger != nil {
+				f.logger.Usage(*state.usage)
+			}
 		}
 		if request.Chat().IncludeUsage() {
 			chunk.Choices = []streamChoice{}

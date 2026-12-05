@@ -80,7 +80,7 @@ func (r *Runner) openStreamAttempt(attempt context.Context, b binding, plan doma
 	keep = true
 	return &liveStream{ctx: attempt, cancel: closeContext, body: resp.Body,
 		decoder: a.OpenStream(resp.Body, media, r.stream.LineMaxBytes, r.stream.FrameMaxBytes, r.stream.BufferMaxBytes),
-		start:   domain.StreamStart{RequestID: plan.Request().ID(), HeadersAt: headersAt}, firstDeadline: first,
+		start:   domain.StreamStart{RequestID: plan.Request().ID(), HeadersAt: headersAt, AttemptAt: first.Add(-milliseconds(r.stream.FirstMeaningfulMs))}, firstDeadline: first,
 		idle: milliseconds(r.stream.IdleMs), tail: milliseconds(r.stream.UsageTailMs)}, nil
 }
 

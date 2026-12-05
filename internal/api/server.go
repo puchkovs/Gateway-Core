@@ -26,6 +26,7 @@ type StreamConsumer func(context.Context, domain.RequestPlan) (domain.EventStrea
 
 type Foundation struct {
 	ready              func() bool
+	metrics            func(io.Writer) error
 	settings           config.Request
 	streamSettings     config.Stream
 	stream             StreamConsumer
@@ -55,6 +56,11 @@ func New(c config.Config, a *access.Store, p *planner.Planner, consume PlanConsu
 func (f *Foundation) WithReadiness(ready func() bool) *Foundation {
 	bound := *f
 	bound.ready = ready
+	return &bound
+}
+func (f *Foundation) WithMetrics(write func(io.Writer) error) *Foundation {
+	bound := *f
+	bound.metrics = write
 	return &bound
 }
 func (f *Foundation) PublicHandler() http.Handler {
@@ -163,6 +169,9 @@ func (f *Foundation) handle(w http.ResponseWriter, r *http.Request, management b
 		}
 	}()
 	path := r.URL.Path
+	if !management && path == "/v1/chat/completions" {
+		op = domain.Chat
+	}
 	method := ""
 	if management {
 		switch path {
@@ -214,7 +223,11 @@ func (f *Foundation) handle(w http.ResponseWriter, r *http.Request, management b
 		}{"ok"})
 		return
 	}
+	authStart := time.Now()
 	subject, e := f.access.Authenticate(values(r.Header, "Authorization"))
+	if f.logger != nil && op == domain.Chat {
+		f.logger.Stage("auth", time.Since(authStart))
+	}
 	if e != nil {
 		fail(e)
 		return
@@ -225,7 +238,18 @@ func (f *Foundation) handle(w http.ResponseWriter, r *http.Request, management b
 	}
 	if management {
 		if path == "/metrics" {
-			fail(domain.Err(domain.UnsupportedEndpoint))
+			if f.metrics == nil {
+				fail(domain.Err(domain.UnsupportedEndpoint))
+				return
+			}
+			control := http.NewResponseController(w)
+			if deadline, ok := ctx.Deadline(); ok && control.SetWriteDeadline(deadline) == nil {
+				defer control.SetWriteDeadline(time.Time{})
+			}
+			w.Header().Set("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
+			code = 0
+			httpStatus = http.StatusOK
+			_ = f.metrics(w)
 		} else if f.ready != nil && f.ready() {
 			w.Header().Set("Content-Type", "application/json")
 			code = 0
@@ -303,7 +327,11 @@ func (f *Foundation) handle(w http.ResponseWriter, r *http.Request, management b
 			case <-done:
 			}
 		}()
+		parseStart := time.Now()
 		chat, err := ParseChat(r.Body, f.settings.BodyMaxBytes, f.settings.JsonMaxDepth)
+		if f.logger != nil {
+			f.logger.Stage("parse", time.Since(parseStart))
+		}
 		close(done)
 		<-stopped
 		if err != nil || ctx.Err() != nil {
@@ -329,7 +357,11 @@ func (f *Foundation) handle(w http.ResponseWriter, r *http.Request, management b
 			fail(e)
 			return
 		}
+		routeStart := time.Now()
 		plan, e := f.planner.Plan(ctx, subject, request)
+		if f.logger != nil {
+			f.logger.Stage("route", time.Since(routeStart))
+		}
 		if e != nil {
 			fail(e)
 			return
@@ -377,6 +409,9 @@ func (f *Foundation) handle(w http.ResponseWriter, r *http.Request, management b
 			if controller.SetWriteDeadline(deadline) == nil {
 				defer controller.SetWriteDeadline(time.Time{})
 			}
+		}
+		if f.logger != nil {
+			f.logger.Usage(result.Usage())
 		}
 		_ = json.NewEncoder(w).Encode(response)
 	}

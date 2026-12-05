@@ -19,6 +19,7 @@ type StreamEvent struct {
 type StreamStart struct {
 	RequestID RequestID
 	HeadersAt time.Time
+	AttemptAt time.Time
 }
 
 // EventStream has a single reader. Close ends body ownership and is idempotent.
@@ -41,6 +42,7 @@ type StreamOutcome struct {
 	Certainty                                                          ExecutionCertainty
 	Delivery                                                           DeliveryState
 	Usage                                                              UsageCompleteness
+	FirstTextLatency, UpstreamTTFT, UpstreamDuration                   time.Duration
 	CleanupFailed                                                      bool
 	Cancelled                                                          bool
 	HeadersLatency, FirstProviderLatency, FirstPublicLatency, Duration time.Duration

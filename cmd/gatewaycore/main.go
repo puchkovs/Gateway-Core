@@ -1,8 +1,17 @@
 package main
 
 import (
-	"github.com/puchkovs/gateway-core/internal/cli"
+	"context"
 	"os"
+	"os/signal"
+	"syscall"
+
+	"github.com/puchkovs/gateway-core/internal/cli"
 )
 
-func main() { os.Exit(cli.Run(os.Args[1:], os.Getenv, os.Stdout, os.Stderr)) }
+func main() {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	code := cli.RunContext(ctx, os.Args[1:], os.Getenv, os.Stdout, os.Stderr)
+	stop()
+	os.Exit(code)
+}

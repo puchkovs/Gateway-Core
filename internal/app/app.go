@@ -10,6 +10,7 @@ import (
 	"github.com/puchkovs/gateway-core/internal/execution"
 	"github.com/puchkovs/gateway-core/internal/planner"
 	"github.com/puchkovs/gateway-core/internal/telemetry"
+	"io"
 )
 
 func Build(c config.Config, peppers map[int][]byte, consume api.PlanConsumer, logger *telemetry.Logger) (*api.Foundation, error) {
@@ -42,7 +43,14 @@ func BuildExecution(c config.Config, peppers map[int][]byte, logger *telemetry.L
 	if err != nil {
 		return nil, err
 	}
-	return &Runtime{foundation.WithReadiness(runner.Ready), runner}, nil
+	foundation = foundation.WithReadiness(runner.Ready)
+	if logger != nil {
+		foundation = foundation.WithMetrics(func(w io.Writer) error {
+			active, queued := runner.AdmissionCounts()
+			return logger.WriteMetrics(w, active, queued)
+		})
+	}
+	return &Runtime{foundation, runner}, nil
 }
 
 func handlers(c config.Config, peppers map[int][]byte, snapshot *catalog.Snapshot, consume api.PlanConsumer, logger *telemetry.Logger, streams ...api.StreamConsumer) (*api.Foundation, error) {

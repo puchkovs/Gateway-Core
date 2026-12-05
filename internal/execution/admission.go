@@ -193,6 +193,12 @@ func (a *admission) acquire(ctx context.Context, tenant domain.TenantID, candida
 	}), nil
 }
 
+func (a *admission) counts() (int, int) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return len(a.running), len(a.waiters)
+}
+
 func (a *admission) activeRequests() int {
 	a.mu.Lock()
 	defer a.mu.Unlock()

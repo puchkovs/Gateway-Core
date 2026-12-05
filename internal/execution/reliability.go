@@ -82,7 +82,11 @@ func (r *Runner) run(parent context.Context, plan domain.RequestPlan, execute ex
 	if err != nil {
 		return nil, err
 	}
+	admitStart := time.Now()
 	ctx, releaseRequest, err := r.admission.begin(parent, plan)
+	if r.logger != nil {
+		r.logger.Stage("admit", time.Since(admitStart))
+	}
 	if err != nil {
 		return nil, err
 	}
