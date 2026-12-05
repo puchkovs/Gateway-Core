@@ -1,4 +1,4 @@
-// Package telemetry implements metadata-only F0 logging, without exporters.
+// Package telemetry implements metadata-only logging, without exporters.
 package telemetry
 
 import (
@@ -69,4 +69,25 @@ func (l *Logger) Request(id domain.RequestID, op domain.Operation, outcome domai
 		code = "success"
 	}
 	l.log.Info("request_completed", slog.String("request_id", string(id)), slog.String("operation", operation), slog.String("outcome", code), slog.Int("http_status", status), slog.Float64("duration_seconds", latency.Seconds()))
+}
+
+// Attempt records a fixed metadata event without provider IDs or payloads.
+func (l *Logger) Attempt(id domain.RequestID, outcome domain.AttemptError, latency time.Duration) {
+	if !domain.ValidRequestID(id) {
+		return
+	}
+	code := outcome.Code().String()
+	certainty, send, stage := outcome.Certainty(), outcome.SendState(), outcome.Stage()
+	status, _ := outcome.HTTPStatus()
+	if outcome.Code() == 0 {
+		code = "success"
+		certainty, send, stage, status = domain.Completed, domain.Sent, domain.StageBody, 200
+	}
+	if certainty > domain.Completed || send > domain.Sent {
+		return
+	}
+	l.log.Info("attempt_completed", slog.String("request_id", string(id)), slog.String("outcome", code),
+		slog.String("certainty", [...]string{"unknown", "not_dispatched", "rejected", "completed"}[certainty]),
+		slog.String("send_state", [...]string{"unknown", "not_sent", "sent"}[send]), slog.String("stage", string(stage)),
+		slog.Int("upstream_status", status), slog.Float64("duration_seconds", min(max(0, latency), 120*time.Second).Seconds()))
 }

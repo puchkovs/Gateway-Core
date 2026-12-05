@@ -1,4 +1,4 @@
-// Package app is the composition root for embedded F1 HTTP foundations.
+// Package app composes the Alpha HTTP handlers and their runtime dependencies.
 package app
 
 import (
@@ -6,18 +6,46 @@ import (
 	"github.com/puchkovs/gateway-core/internal/api"
 	"github.com/puchkovs/gateway-core/internal/catalog"
 	"github.com/puchkovs/gateway-core/internal/config"
+	"github.com/puchkovs/gateway-core/internal/execution"
 	"github.com/puchkovs/gateway-core/internal/planner"
 	"github.com/puchkovs/gateway-core/internal/telemetry"
 )
 
 func Build(c config.Config, peppers map[int][]byte, consume api.PlanConsumer, logger *telemetry.Logger) (*api.Foundation, error) {
-	catalog, e := catalog.New(c)
-	if e != nil {
-		return nil, e
+	snapshot, err := catalog.New(c)
+	if err != nil {
+		return nil, err
 	}
-	access, e := access.New(c, peppers)
-	if e != nil {
-		return nil, e
+	return handlers(c, peppers, snapshot, consume, logger)
+}
+
+type Runtime struct {
+	*api.Foundation
+	runner *execution.Runner
+}
+
+func (r *Runtime) CloseIdleConnections() { r.runner.CloseIdleConnections() }
+
+func BuildExecution(c config.Config, peppers map[int][]byte, logger *telemetry.Logger) (*Runtime, error) {
+	snapshot, err := catalog.New(c)
+	if err != nil {
+		return nil, err
 	}
-	return api.New(c, access, planner.New(catalog), consume, logger)
+	runner, err := execution.New(c, snapshot, logger)
+	if err != nil {
+		return nil, err
+	}
+	foundation, err := handlers(c, peppers, snapshot, runner.Execute, logger)
+	if err != nil {
+		return nil, err
+	}
+	return &Runtime{foundation, runner}, nil
+}
+
+func handlers(c config.Config, peppers map[int][]byte, snapshot *catalog.Snapshot, consume api.PlanConsumer, logger *telemetry.Logger) (*api.Foundation, error) {
+	store, err := access.New(c, peppers)
+	if err != nil {
+		return nil, err
+	}
+	return api.New(c, store, planner.New(snapshot), consume, logger)
 }

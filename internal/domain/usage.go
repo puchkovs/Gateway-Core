@@ -120,7 +120,7 @@ func (u Usage) CacheWrite() Count        { return u.cacheWrite }
 func (u Usage) Revision() int64          { return u.revision }
 func (u Usage) ContractRevision() string { return u.contract }
 
-// ChatResultData is a typed text-result envelope for later single-attempt adapters.
+// ChatResultData is a typed text-result envelope for single-attempt adapters.
 type ChatResultData struct {
 	Content           string
 	Finish            FinishReason

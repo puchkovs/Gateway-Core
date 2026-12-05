@@ -233,3 +233,19 @@ func TestUnpairedUnicodeEscapeRejected(t *testing.T) {
 		t.Fatal("operator string silently changed by JSON decoding")
 	}
 }
+
+func TestOpenAIOutputCapField(t *testing.T) {
+	base := strings.Replace(catalogFixture, `"adapter":"mock","base_url":"http://127.0.0.1:18080"`, `"adapter":"openai","base_url":"https://api.openai.com"`, 1)
+	for _, field := range []string{"max_tokens", "max_completion_tokens"} {
+		raw := strings.Replace(base, `"output_cap_max":4096`, `"output_cap_max":4096,"openai_output_cap_field":"`+field+`"`, 1)
+		c, err := Parse(strings.NewReader(raw))
+		if err != nil || c.Deployments[0].OpenAIOutputCapField != field {
+			t.Fatalf("explicit field %s rejected: %v", field, err)
+		}
+	}
+	for _, raw := range []string{base, strings.Replace(base, `"output_cap_max":4096`, `"output_cap_max":4096,"openai_output_cap_field":"guess"`, 1), strings.Replace(catalogFixture, `"output_cap_max":4096`, `"output_cap_max":4096,"openai_output_cap_field":"max_tokens"`, 1)} {
+		if _, err := Parse(strings.NewReader(raw)); err == nil {
+			t.Fatal("invalid field accepted")
+		}
+	}
+}

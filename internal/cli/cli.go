@@ -13,7 +13,7 @@ import (
 
 var Version = "development"
 
-const help = `Gateway Core (F1 development)
+const help = `Gateway Core (F2 development)
 Usage:
   gatewaycore version
   gatewaycore config validate --config PATH
@@ -80,7 +80,7 @@ func Run(args []string, getenv func(string) string, out, stderr io.Writer) int {
 			fmt.Fprintln(stderr, err)
 			return 2
 		}
-		fmt.Fprintln(out, "configuration valid (F1 catalog/access descriptors; runtime execution pending)")
+		fmt.Fprintln(out, "configuration valid (offline configuration; runtime connectivity and secrets unchecked)")
 		return 0
 	}
 	fmt.Fprintln(stderr, "unknown command; use gatewaycore help")

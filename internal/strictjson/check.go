@@ -8,6 +8,7 @@ import (
 	"io"
 	"reflect"
 	"strconv"
+	"strings"
 	"unicode/utf8"
 )
 
@@ -109,7 +110,8 @@ func shape(v any, t reflect.Type) error {
 		fields := map[string]reflect.Type{}
 		for i := 0; i < t.NumField(); i++ {
 			f := t.Field(i)
-			fields[f.Tag.Get("json")] = f.Type
+			name, _, _ := strings.Cut(f.Tag.Get("json"), ",")
+			fields[name] = f.Type
 		}
 		for k, val := range obj {
 			ft, ok := fields[k]

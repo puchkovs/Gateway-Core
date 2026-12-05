@@ -6,6 +6,8 @@ import (
 	"errors"
 	"github.com/puchkovs/gateway-core/internal/domain"
 	"net/http"
+	"strconv"
+	"time"
 )
 
 type errorDetail struct {
@@ -56,13 +58,13 @@ func status(code domain.Code) int {
 		return 413
 	case domain.UnsupportedMediaType:
 		return 415
-	case domain.GatewayRateLimit:
+	case domain.GatewayRateLimit, domain.UpstreamRateLimit:
 		return 429
 	case domain.UpstreamAuth, domain.UpstreamProtocol, domain.OutcomeUnknown:
 		return 502
 	case domain.NoHealthyUpstream, domain.LedgerUnavailable:
 		return 503
-	case domain.DeadlineExceeded:
+	case domain.DeadlineExceeded, domain.UpstreamTimeout:
 		return 504
 	case domain.UnsupportedOperation, domain.UnsupportedEndpoint:
 		return 501
@@ -80,6 +82,9 @@ func writeError(w http.ResponseWriter, id domain.RequestID, err error) int {
 	if s == 500 {
 		kind = "internal_error"
 	}
+	if e.Code() == domain.UpstreamRateLimit {
+		kind = "upstream_error"
+	}
 	if s == 401 {
 		kind = "authentication_error"
 	}
@@ -95,6 +100,18 @@ func writeError(w http.ResponseWriter, id domain.RequestID, err error) int {
 	w.Header().Set("Cache-Control", "no-store")
 	if s == 401 {
 		w.Header().Set("WWW-Authenticate", `Bearer realm="gateway-core"`)
+	}
+	if e.Code() == domain.UpstreamRateLimit {
+		var attempt domain.AttemptError
+		if errors.As(err, &attempt) {
+			if retry, ok := attempt.RetryAfter(); ok {
+				seconds := retry / time.Second
+				if retry%time.Second != 0 {
+					seconds++
+				}
+				w.Header().Set("Retry-After", strconv.FormatInt(int64(seconds), 10))
+			}
+		}
 	}
 	w.WriteHeader(s)
 	_ = json.NewEncoder(w).Encode(envelope{errorDetail{"Request could not be completed.", kind, param, e.Code().String(), string(id)}})

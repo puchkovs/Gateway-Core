@@ -61,11 +61,12 @@ type Provider struct {
 	Credential    *SecretRef    `json:"credential"`
 }
 type Deployment struct {
-	ID           string   `json:"id"`
-	Provider     string   `json:"provider"`
-	Model        string   `json:"model"`
-	Capabilities []string `json:"capabilities"`
-	OutputCapMax int      `json:"output_cap_max"`
+	OpenAIOutputCapField string   `json:"openai_output_cap_field,omitempty"`
+	ID                   string   `json:"id"`
+	Provider             string   `json:"provider"`
+	Model                string   `json:"model"`
+	Capabilities         []string `json:"capabilities"`
+	OutputCapMax         int      `json:"output_cap_max"`
 }
 type Target struct {
 	Deployment string `json:"deployment"`

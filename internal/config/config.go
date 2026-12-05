@@ -122,15 +122,15 @@ func validateCatalog(c Config) error {
 	if len(c.Providers) > 128 || len(c.Deployments) > c.Catalog.MaxDeployments || len(c.Aliases) > c.Catalog.MaxAliases || len(c.Keys) > 1024 {
 		return invalid("catalog_limit")
 	}
-	providers := map[string]bool{}
+	providers := map[string]string{}
 	deployments := map[string]bool{}
 	aliases := map[string]bool{}
 	keys := map[string]bool{}
 	for _, p := range c.Providers {
-		if !identifier.MatchString(p.ID) || providers[p.ID] {
+		if !identifier.MatchString(p.ID) || providers[p.ID] != "" {
 			return invalid("provider_id")
 		}
-		providers[p.ID] = true
+		providers[p.ID] = p.Adapter
 		if p.Adapter != "mock" && p.Adapter != "openai" && p.Adapter != "ollama" {
 			return invalid("adapter")
 		}
@@ -167,7 +167,16 @@ func validateCatalog(c Config) error {
 			return invalid("deployment_id")
 		}
 		deployments[d.ID] = true
-		if !providers[d.Provider] || len(d.Model) == 0 || len(d.Model) > 256 || d.OutputCapMax < 1 || d.OutputCapMax > 4096 {
+		field := d.OpenAIOutputCapField
+		if providers[d.Provider] == "openai" {
+			if field != "max_tokens" && field != "max_completion_tokens" {
+				return invalid("openai_output_cap_field")
+			}
+		} else if field != "" {
+			return invalid("openai_output_cap_field")
+		}
+
+		if providers[d.Provider] == "" || len(d.Model) == 0 || len(d.Model) > 256 || d.OutputCapMax < 1 || d.OutputCapMax > 4096 {
 			return invalid("deployment")
 		}
 		seen := map[string]bool{}

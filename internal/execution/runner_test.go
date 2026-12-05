@@ -1,0 +1,262 @@
+package execution
+
+import (
+	"context"
+	"crypto/x509"
+	"errors"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"strings"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	"github.com/puchkovs/gateway-core/internal/access"
+	"github.com/puchkovs/gateway-core/internal/catalog"
+	"github.com/puchkovs/gateway-core/internal/config"
+	"github.com/puchkovs/gateway-core/internal/domain"
+	"github.com/puchkovs/gateway-core/internal/planner"
+	"github.com/puchkovs/gateway-core/internal/testsupport"
+)
+
+const resultBody = `{"choices":[{"index":0,"message":{"role":"assistant","content":"ok"},"finish_reason":"stop"}]}`
+
+func setupRunner(t *testing.T, c config.Config, f testsupport.Identities) (*Runner, domain.RequestPlan) {
+	t.Helper()
+	snapshot, err := catalog.New(c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	store, err := access.New(c, f.Peppers)
+	if err != nil {
+		t.Fatal(err)
+	}
+	subject, err := store.Authenticate([]string{"Bearer " + f.KeyA})
+	if err != nil {
+		t.Fatal(err)
+	}
+	m, err := domain.NewMessage(domain.User, "prompt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	chat, err := domain.NewChat(domain.ChatInput{Model: "chat-a", Messages: []domain.Message{m}, OutputCap: 16})
+	if err != nil {
+		t.Fatal(err)
+	}
+	id, err := domain.NewRequestID()
+	if err != nil {
+		t.Fatal(err)
+	}
+	req, err := domain.NewRequest(id, chat)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	plan, err := planner.New(snapshot).Plan(ctx, subject, req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err := New(c, snapshot, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(r.CloseIdleConnections)
+	return r, plan
+}
+
+func localProvider(c *config.Config, s *httptest.Server) {
+	c.Providers[0].BaseURL = s.URL
+	c.Providers[0].NetworkPolicy.AllowExact = []string{s.Listener.Addr().String()}
+}
+
+func requireAttempt(t *testing.T, err error, code domain.Code, certainty domain.ExecutionCertainty, send domain.SendState) domain.AttemptError {
+	t.Helper()
+	var attempt domain.AttemptError
+	if !errors.As(err, &attempt) || attempt.Code() != code || attempt.Certainty() != certainty || attempt.SendState() != send {
+		t.Fatalf("unexpected attempt error %v (certainty %v, send %v)", err, attempt.Certainty(), attempt.SendState())
+	}
+	return attempt
+}
+
+func TestOpenAIHTTPSFixture(t *testing.T) {
+	for _, field := range []string{"max_tokens", "max_completion_tokens"} {
+		t.Run(field, func(t *testing.T) {
+			var calls atomic.Int64
+			s := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				calls.Add(1)
+				raw, err := io.ReadAll(r.Body)
+				if err != nil || r.URL.Path != "/v1/chat/completions" || r.ProtoMajor != 1 ||
+					r.Header.Get("Authorization") != "Bearer synthetic-provider-value" ||
+					!strings.Contains(string(raw), `"`+field+`":16`) || !strings.Contains(string(raw), `"store":false`) {
+					t.Error("incorrect HTTPS request")
+				}
+				w.Header().Set("Content-Type", "application/json")
+				_, _ = io.WriteString(w, resultBody)
+			}))
+			defer s.Close()
+			f := testsupport.IdentityFixture(t)
+			c := f.Config
+			c.Providers[0].Adapter = "openai"
+			c.Providers[0].BaseURL = "https://api.openai.com"
+			c.Providers[0].Credential = &config.SecretRef{Env: "GC_F2_TLS_FIXTURE"}
+			for i := range c.Deployments {
+				c.Deployments[i].OpenAIOutputCapField = field
+			}
+			t.Setenv("GC_F2_TLS_FIXTURE", "synthetic-provider-value")
+			runner, plan := setupRunner(t, c, f)
+
+			// Pin this test runner to its local TLS fixture after validating the
+			// production descriptor. OpenAI runtime policy never allows loopback.
+			u, err := url.Parse(s.URL)
+			if err != nil {
+				t.Fatal(err)
+			}
+			u.Path = "/v1/chat/completions"
+			b := runner.bindings["d-a"]
+			b.endpoint = endpoint{url: *u, address: s.Listener.Addr().String(), local: true}
+			runner.bindings["d-a"] = b
+			_, err = runner.Execute(context.Background(), plan)
+			a := requireAttempt(t, err, domain.OutcomeUnknown, domain.NotDispatched, domain.NotSent)
+			if a.Stage() != domain.StageTLS || calls.Load() != 0 {
+				t.Fatal("untrusted TLS dispatched")
+			}
+
+			runner.transport = newTransport(c)
+			roots := x509.NewCertPool()
+			roots.AddCert(s.Certificate())
+			runner.transport.TLSClientConfig.RootCAs = roots
+			result, err := runner.Execute(context.Background(), plan)
+			if err != nil || result.Content() != "ok" || calls.Load() != 1 {
+				t.Fatalf("trusted fixture did not execute exactly once: %v", err)
+			}
+		})
+	}
+}
+
+func TestAttemptFailures(t *testing.T) {
+	tests := []struct {
+		name      string
+		status    int
+		body      string
+		code      domain.Code
+		certainty domain.ExecutionCertainty
+	}{
+		{"redirect", 307, "", domain.UpstreamProtocol, domain.CertaintyUnknown},
+		{"provider auth", 401, "provider-canary", domain.UpstreamAuth, domain.Rejected},
+		{"rate limit", 429, "provider-canary", domain.UpstreamRateLimit, domain.CertaintyUnknown},
+		{"server error", 503, "provider-canary", domain.OutcomeUnknown, domain.CertaintyUnknown},
+		{"malformed", 200, "{", domain.UpstreamProtocol, domain.CertaintyUnknown},
+		{"oversize", 200, strings.Repeat("x", 257), domain.UpstreamProtocol, domain.CertaintyUnknown},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var calls atomic.Int64
+			s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				calls.Add(1)
+				w.Header().Set("Content-Type", "application/json")
+				w.Header().Set("X-Request-ID", "fixture-id")
+				w.Header().Set("Retry-After", "15")
+				w.Header().Set("Location", "/redirect-target")
+				w.WriteHeader(tt.status)
+				w.(http.Flusher).Flush()
+				_, _ = io.WriteString(w, tt.body)
+			}))
+			defer s.Close()
+			f := testsupport.IdentityFixture(t)
+			localProvider(&f.Config, s)
+			f.Config.Response.NonstreamMaxBytes = 256
+			runner, plan := setupRunner(t, f.Config, f)
+			if plan.MaxAttempts() != 2 || len(plan.Candidates()) != 2 {
+				t.Fatal("fixture must permit future retries and fallback")
+			}
+			_, err := runner.Execute(context.Background(), plan)
+			a := requireAttempt(t, err, tt.code, tt.certainty, domain.Sent)
+			status, _ := a.HTTPStatus()
+			if calls.Load() != 1 || status != tt.status || a.ProviderRequestID() != "fixture-id" || strings.Contains(err.Error(), "canary") {
+				t.Fatal("attempt count, metadata or error leak")
+			}
+			if tt.status == 429 {
+				retry, ok := a.RetryAfter()
+				if !ok || retry != 15*time.Second {
+					t.Fatal("missing bounded Retry-After")
+				}
+			}
+		})
+	}
+}
+
+func TestNoReplayOnReusedConnection(t *testing.T) {
+	var calls atomic.Int64
+	addresses := make(chan string, 3)
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = io.Copy(io.Discard, r.Body)
+		n := calls.Add(1)
+		if n <= 3 {
+			addresses <- r.RemoteAddr
+		}
+		if n == 2 {
+			conn, _, err := w.(http.Hijacker).Hijack()
+			if err != nil {
+				t.Error(err)
+				return
+			}
+			conn.Close()
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = io.WriteString(w, resultBody)
+	}))
+	defer s.Close()
+	f := testsupport.IdentityFixture(t)
+	localProvider(&f.Config, s)
+	runner, plan := setupRunner(t, f.Config, f)
+	if _, err := runner.Execute(context.Background(), plan); err != nil {
+		t.Fatal(err)
+	}
+	_, err := runner.Execute(context.Background(), plan)
+	requireAttempt(t, err, domain.OutcomeUnknown, domain.CertaintyUnknown, domain.Sent)
+	if calls.Load() != 2 || <-addresses != <-addresses {
+		t.Fatal("connection not reused or attempt replayed")
+	}
+}
+
+func TestAttemptCancellation(t *testing.T) {
+	cancelled := make(chan struct{})
+	entered := make(chan struct{})
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = io.Copy(io.Discard, r.Body)
+		w.Header().Set("Content-Type", "application/json")
+		w.(http.Flusher).Flush()
+		close(entered)
+		<-r.Context().Done()
+		close(cancelled)
+	}))
+	defer s.Close()
+	f := testsupport.IdentityFixture(t)
+	localProvider(&f.Config, s)
+	runner, plan := setupRunner(t, f.Config, f)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	done := make(chan error, 1)
+	go func() { _, err := runner.Execute(ctx, plan); done <- err }()
+	select {
+	case <-entered:
+	case <-time.After(3 * time.Second):
+		t.Fatal("no upstream request")
+	}
+	cancel()
+	select {
+	case err := <-done:
+		requireAttempt(t, err, domain.Cancelled, domain.CertaintyUnknown, domain.Sent)
+	case <-time.After(3 * time.Second):
+		t.Fatal("runner did not exit")
+	}
+	select {
+	case <-cancelled:
+	case <-time.After(3 * time.Second):
+		t.Fatal("upstream request not cancelled")
+	}
+}

@@ -78,18 +78,18 @@ func TestRejectedInputNeverDispatches(t *testing.T) {
 	defer upstream.Close()
 	var calls atomic.Int64
 	var logs bytes.Buffer
-	a, f := foundation(t, func(ctx context.Context, p domain.RequestPlan) error {
+	a, f := foundation(t, func(ctx context.Context, p domain.RequestPlan) (domain.ChatResult, error) {
 		calls.Add(1)
 		r, e := http.NewRequestWithContext(ctx, "POST", upstream.URL(), nil)
 		if e != nil {
-			return e
+			return domain.ChatResult{}, e
 		}
 		resp, e := upstream.Client().Do(r)
 		if e == nil {
 			io.Copy(io.Discard, resp.Body)
 			resp.Body.Close()
 		}
-		return domain.Err(domain.NoHealthyUpstream)
+		return domain.ChatResult{}, domain.Err(domain.NoHealthyUpstream)
 	}, &logs)
 	tests := []struct {
 		name, key, method, path, body string
@@ -182,7 +182,7 @@ func TestDeadlinesAndCancellation(t *testing.T) {
 	for _, override := range []string{"100", "120000"} {
 		t.Run(override, func(t *testing.T) {
 			var logs bytes.Buffer
-			a, f := foundation(t, func(ctx context.Context, p domain.RequestPlan) error {
+			a, f := foundation(t, func(ctx context.Context, p domain.RequestPlan) (domain.ChatResult, error) {
 				deadline, ok := ctx.Deadline()
 				if !ok || !deadline.Equal(p.Deadline()) {
 					t.Fatal("deadline lost")
@@ -194,7 +194,7 @@ func TestDeadlinesAndCancellation(t *testing.T) {
 				if time.Until(deadline) > limit {
 					t.Fatal("client enlarged timeout")
 				}
-				return domain.Err(domain.NoHealthyUpstream)
+				return domain.ChatResult{}, domain.Err(domain.NoHealthyUpstream)
 			}, &logs)
 			assertError(t, send(t, a.PublicHandler(), f.KeyA, "POST", "/v1/chat/completions", validChat, http.Header{"X-Gateway-Timeout-Ms": {override}, "X-Correlation-ID": {"secret-correlation-canary"}, "X-Request-ID": {"client-forged"}}), 503)
 			if strings.Contains(logs.String(), "correlation-canary") {
@@ -204,7 +204,11 @@ func TestDeadlinesAndCancellation(t *testing.T) {
 	}
 	var logs bytes.Buffer
 	entered := make(chan struct{})
-	a, f := foundation(t, func(ctx context.Context, p domain.RequestPlan) error { close(entered); <-ctx.Done(); return ctx.Err() }, &logs)
+	a, f := foundation(t, func(ctx context.Context, p domain.RequestPlan) (domain.ChatResult, error) {
+		close(entered)
+		<-ctx.Done()
+		return domain.ChatResult{}, ctx.Err()
+	}, &logs)
 	server := httptest.NewServer(a.PublicHandler())
 	defer server.Close()
 	ctx, cancel := context.WithCancel(context.Background())
@@ -238,9 +242,9 @@ func TestDeadlinesAndCancellation(t *testing.T) {
 func TestConcurrentRequests(t *testing.T) {
 	var logs bytes.Buffer
 	var calls atomic.Int64
-	a, f := foundation(t, func(context.Context, domain.RequestPlan) error {
+	a, f := foundation(t, func(context.Context, domain.RequestPlan) (domain.ChatResult, error) {
 		calls.Add(1)
-		return errors.New("secret-provider-canary")
+		return domain.ChatResult{}, errors.New("secret-provider-canary")
 	}, &logs)
 	var wg sync.WaitGroup
 	for i := 0; i < 32; i++ {
@@ -255,7 +259,7 @@ func TestConcurrentRequests(t *testing.T) {
 	}
 }
 func TestSafePanicAndNilConsumerResult(t *testing.T) {
-	for _, consumer := range []api.PlanConsumer{func(context.Context, domain.RequestPlan) error { panic("secret-panic-canary") }, func(context.Context, domain.RequestPlan) error { return nil }} {
+	for _, consumer := range []api.PlanConsumer{func(context.Context, domain.RequestPlan) (domain.ChatResult, error) { panic("secret-panic-canary") }, func(context.Context, domain.RequestPlan) (domain.ChatResult, error) { return domain.ChatResult{}, nil }} {
 		var logs bytes.Buffer
 		a, f := foundation(t, consumer, &logs)
 		w := send(t, a.PublicHandler(), f.KeyA, "POST", "/v1/chat/completions", validChat, nil)
@@ -269,9 +273,9 @@ func TestSafePanicAndNilConsumerResult(t *testing.T) {
 func TestActualHTTPTransport(t *testing.T) {
 	var calls atomic.Int64
 	var logs bytes.Buffer
-	a, f := foundation(t, func(context.Context, domain.RequestPlan) error {
+	a, f := foundation(t, func(context.Context, domain.RequestPlan) (domain.ChatResult, error) {
 		calls.Add(1)
-		return domain.Err(domain.NoHealthyUpstream)
+		return domain.ChatResult{}, domain.Err(domain.NoHealthyUpstream)
 	}, &logs)
 	s := httptest.NewUnstartedServer(a.PublicHandler())
 	s.Config = a.Server(false)
@@ -313,7 +317,10 @@ func TestSlowBodyBoundAndCleanup(t *testing.T) {
 	f := testsupport.IdentityFixture(t)
 	f.Config.Request.BodyTimeoutMs = 100
 	var calls atomic.Int64
-	a, e := app.Build(f.Config, f.Peppers, func(context.Context, domain.RequestPlan) error { calls.Add(1); return domain.Err(domain.Internal) }, nil)
+	a, e := app.Build(f.Config, f.Peppers, func(context.Context, domain.RequestPlan) (domain.ChatResult, error) {
+		calls.Add(1)
+		return domain.ChatResult{}, domain.Err(domain.Internal)
+	}, nil)
 	if e != nil {
 		t.Fatal(e)
 	}

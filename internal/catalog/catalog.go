@@ -29,14 +29,16 @@ func (e EndpointDescriptor) CredentialRef() config.SecretRef {
 func (e EndpointDescriptor) AllowExact() []string { return slices.Clone(e.allowExact) }
 
 type Deployment struct {
-	id           domain.DeploymentID
-	model        string
-	endpoint     EndpointDescriptor
-	capabilities domain.CapabilityProfile
+	id                   domain.DeploymentID
+	model                string
+	openAIOutputCapField string
+	endpoint             EndpointDescriptor
+	capabilities         domain.CapabilityProfile
 }
 
 func (d Deployment) ID() domain.DeploymentID            { return d.id }
 func (d Deployment) InternalModel() string              { return d.model }
+func (d Deployment) OpenAIOutputCapField() string       { return d.openAIOutputCapField }
 func (d Deployment) Endpoint() EndpointDescriptor       { return d.endpoint }
 func (d Deployment) Supports(r domain.ChatRequest) bool { return d.capabilities.Supports(r) }
 
@@ -82,7 +84,7 @@ func New(c config.Config) (*Snapshot, error) {
 		if e != nil {
 			return nil, e
 		}
-		s.deployments[domain.DeploymentID(d.ID)] = Deployment{domain.DeploymentID(d.ID), d.Model, providers[d.Provider], caps}
+		s.deployments[domain.DeploymentID(d.ID)] = Deployment{domain.DeploymentID(d.ID), d.Model, d.OpenAIOutputCapField, providers[d.Provider], caps}
 	}
 	for _, a := range c.Aliases {
 		targets := []domain.Candidate{}

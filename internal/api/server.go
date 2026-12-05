@@ -1,4 +1,4 @@
-// Package api exposes the F1 Alpha validation and planning surface.
+// Package api exposes the bounded Alpha HTTP surface.
 package api
 
 import (
@@ -19,9 +19,9 @@ import (
 	"time"
 )
 
-// PlanConsumer is a concrete injection point for verified plans, not a runner.
-// A nil consumer fails closed; F1 has no successful inference execution path.
-type PlanConsumer func(context.Context, domain.RequestPlan) error
+// PlanConsumer executes a verified plan and returns the canonical result.
+// A nil consumer fails closed.
+type PlanConsumer func(context.Context, domain.RequestPlan) (domain.ChatResult, error)
 type Foundation struct {
 	settings           config.Request
 	slots              chan struct{}
@@ -311,18 +311,30 @@ func (f *Foundation) handle(w http.ResponseWriter, r *http.Request, management b
 			fail(ctx.Err())
 			return
 		}
+		if chat.Stream() {
+			fail(domain.WithParam(domain.UnsupportedCapability, "stream"))
+			return
+		}
 		if f.consume == nil {
 			fail(domain.Err(domain.NoHealthyUpstream))
 			return
 		}
-		e = f.consume(ctx, plan)
+		result, e := f.consume(ctx, plan)
 		if ctx.Err() != nil {
 			fail(ctx.Err())
 			return
 		}
-		if e == nil {
-			e = domain.Err(domain.Internal)
+		if e != nil {
+			fail(e)
+			return
 		}
-		fail(e)
+		response, e := chatResponse(id, chat.Model(), started, result)
+		if e != nil {
+			fail(e)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		httpStatus, code = http.StatusOK, 0
+		_ = json.NewEncoder(w).Encode(response)
 	}
 }
