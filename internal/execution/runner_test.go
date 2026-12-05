@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/puchkovs/gateway-core/internal/access"
+	"github.com/puchkovs/gateway-core/internal/api"
 	"github.com/puchkovs/gateway-core/internal/catalog"
 	"github.com/puchkovs/gateway-core/internal/config"
 	"github.com/puchkovs/gateway-core/internal/domain"
@@ -321,5 +322,37 @@ func TestOpenAIStreamingTLSWire(t *testing.T) {
 	}
 	if hits.Load() != 1 {
 		t.Fatal("upstream replay")
+	}
+
+	// Use the real public HTTP handler with the same validated snapshot and the
+	// local trust seam above. Loopback tests never contact a live model.
+	store, err := access.New(c, f.Peppers)
+	if err != nil {
+		t.Fatal(err)
+	}
+	handlers, err := api.New(c, store, planner.New(r.snapshot), r.Execute, nil, r.OpenStream)
+	if err != nil {
+		t.Fatal(err)
+	}
+	gateway := httptest.NewServer(handlers.PublicHandler())
+	defer gateway.Close()
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	request, err := http.NewRequestWithContext(ctx, "POST", gateway.URL+"/v1/chat/completions",
+		strings.NewReader(`{"model":"chat-a","messages":[{"role":"user","content":"question"}],"max_tokens":16,"stream":true}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	request.Header.Set("Authorization", "Bearer "+f.KeyA)
+	request.Header.Set("Content-Type", "application/json")
+	response, err := gateway.Client().Do(request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer response.Body.Close()
+	body, err := io.ReadAll(response.Body)
+	if err != nil || response.StatusCode != 200 || response.Header.Get("Content-Type") != "text/event-stream" ||
+		!strings.Contains(string(body), `"content":"hello"`) || strings.Count(string(body), "[DONE]") != 1 || hits.Load() != 2 {
+		t.Fatal("OpenAI TLS to public SSE did not complete as one attempt", err)
 	}
 }
