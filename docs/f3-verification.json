@@ -1,6 +1,6 @@
 {
   "base_head": "9a3039d07a72818fffe9330f783e65fb25a83ba9",
-  "verified_source_head": "f454cd3bf39caa9d258373ac08ead6bb8e38c1d8",
+  "verified_source_head": "0a515bd5acf04ee692dc7e9289c988e0ad5b4f8c",
   "toolchain": "go1.27.4 linux/amd64",
   "gomaxprocs": 4,
   "cpu_affinity": "0-3",
@@ -28,13 +28,13 @@
   "test_leaf_cases": 421,
   "coverage_percent": 80.3,
   "fuzz_executions": {
-    "FuzzSSEFraming": 13929,
-    "FuzzNDJSONFraming": 7279,
-    "FuzzStreamJSON": 13601,
-    "FuzzStreamLifecycle": 9516,
-    "FuzzStreamUsage": 327449
+    "FuzzSSEFraming": 58747,
+    "FuzzNDJSONFraming": 6631,
+    "FuzzStreamJSON": 60652,
+    "FuzzStreamLifecycle": 12861,
+    "FuzzStreamUsage": 322691
   },
-  "fuzz_total": 371774,
+  "fuzz_total": 461582,
   "fuzz_seconds_requested_each": 5,
   "fuzz_parallelism": 2,
   "vulnerability_tool": "govulncheck v1.10.0",
