@@ -13,6 +13,7 @@ class Fixture(ThreadingHTTPServer):
 
     def __init__(self, address, delay=0, events=1, gap=0):
         self.counter = 0
+        self.connections = 0
         self.lock = threading.Lock()
         self.delay, self.events, self.gap = delay, events, gap
         self.entered, self.cancelled = threading.Event(), threading.Event()
@@ -21,6 +22,8 @@ class Fixture(ThreadingHTTPServer):
     def get_request(self):
         conn,address=super().get_request()
         conn.setsockopt(socket.IPPROTO_TCP,socket.TCP_NODELAY,1)
+        with self.lock:
+            self.connections+=1
         return conn,address
 
 
@@ -42,6 +45,14 @@ class Handler(BaseHTTPRequestHandler):
         data = data.encode()
         self.wfile.write(f'{len(data):x}\r\n'.encode() + data + b'\r\n')
         self.wfile.flush()
+
+    def do_GET(self):
+        if self.path!='/fixture-stats':
+            self.reply({},501)
+            return
+        with self.server.lock:
+            stats={'requests':self.server.counter,'connections':self.server.connections}
+        self.reply(stats)
 
     def do_POST(self):
         try:

@@ -26,6 +26,8 @@ for delay in (0,10):
 c32=[r for r in data['runs'] if r['concurrency']==32 and r['target']=='gateway']
 peak=max(r['gateway_peak_rss_bytes'] for r in c32)
 result['B1_C32_RSS']=dict(peak_bytes=peak,status=check(0<peak<=512*1024**2))
+combined=max(r['combined_peak_rss_bytes'] for r in data['runs'])
+result['B1_combined_RSS']=dict(peak_bytes=combined,status=check(0<combined<=2*1024**3))
 result['passed']=all(r['status']=='PASS' for r in result.values())
 a.output.write_text(json.dumps(result,indent=2)+'\n')
 print(json.dumps(result,indent=2))

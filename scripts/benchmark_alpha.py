@@ -18,6 +18,7 @@ import sys
 import tempfile
 import threading
 import time
+from types import SimpleNamespace
 from base64 import urlsafe_b64encode
 from pathlib import Path
 
@@ -143,7 +144,7 @@ def main(args):
     doc={'mode':'normative_timing' if args.full else 'reduced_local_measurement',
          'reference_laptop':'NOT_RUN' if not args.reference else 'OPERATOR_DECLARED',
          'host':dict(os=platform.platform(),cpu=Path('/proc/cpuinfo').read_text().split('model name',1)[-1].splitlines()[0].strip(),
-                     memory=Path('/proc/meminfo').read_text().splitlines()[0],kernel=platform.release(),
+                     distro=Path('/etc/os-release').read_text().splitlines()[0],memory=Path('/proc/meminfo').read_text().splitlines()[0],kernel=platform.release(),
                      nofile=list(resource.getrlimit(resource.RLIMIT_NOFILE)),gateway_cpu=left,
                      generator_mock_cpu=right,go=subprocess.check_output([binary,'version'],text=True).strip()),
          'command':sys.argv,'warmup_seconds':args.warmup,'measurement_seconds':args.seconds,
@@ -196,12 +197,16 @@ def main(args):
                             addr,route=(up,'/mock/chat') if target=='direct' else (pub,'/v1/chat/completions')
                             if args.warmup:
                                 run_point(addr,route,clients,conc,args.warmup,stream,args.rate,args.scenario)
+                            _,before=request(up,'/fixture-stats')
+                            before=json.loads(before)
+                            _,metrics_before=request(mgmt,'/metrics',keys[0])
                             stop_event=threading.Event()
                             timeline=[]
                             def observe():
                                 while not stop_event.is_set():
                                     timeline.append(dict(timestamp_ns=time.monotonic_ns(),
-                                                         **{k:proc_sample(v) for k,v in processes.items()}))
+                                                         **{k:proc_sample(v) for k,v in processes.items()},
+                                                         generator=proc_sample(SimpleNamespace(pid=os.getpid()))))
                                     stop_event.wait(.1)
                             monitor=threading.Thread(target=observe)
                             monitor.start()
@@ -210,6 +215,14 @@ def main(args):
                             finally:
                                 stop_event.set()
                                 monitor.join()
+                            _,after=request(up,'/fixture-stats')
+                            after=json.loads(after)
+                            _,metrics_after=request(mgmt,'/metrics',keys[0])
+                            def metric(raw,name):
+                                prefix=name.encode()+b' '
+                                return next((int(line.split()[-1]) for line in raw.splitlines() if line.startswith(prefix)),0)
+                            connection_count=max(0,after['connections']-before['connections']-1)
+                            counted_hits=after['requests']-before['requests']
                             samples[target]=rows
                             prefix=f'{args.profile}-c{conc}-delay{latency}-run{repetition}-{target}'
                             with gzip.open(args.output/f'{prefix}.jsonl.gz','wt') as out:
@@ -226,6 +239,11 @@ def main(args):
                                                     latency_ms={str(p):percentile(totals,p) for p in (.5,.95,.99)},
                                                     ttft_ms={str(p):percentile(ttft,p) for p in (.5,.95,.99)},
                                                     gateway_peak_rss_bytes=gateway_rss,peak_rss_under_512_mib=gateway_rss<=rss_limit,
+                                                    combined_peak_rss_bytes=max((sum(s[k].get('rss_bytes',0) for k in ('gateway','mock','generator')) for s in timeline),default=0),
+                                                    upstream_http_hits=counted_hits,upstream_connections=connection_count,
+                                                    upstream_reused_requests=max(0,counted_hits-connection_count),
+                                                    gateway_attempt_allocations=metric(metrics_after,'gateway_attempt_allocations_total')-metric(metrics_before,'gateway_attempt_allocations_total'),
+                                                    goroutines_after=metric(metrics_after,'gateway_process_goroutines'),
                                                     config_sha256=hashlib.sha256(serialized.encode()).hexdigest(),
                                                     raw_file=prefix+'.jsonl.gz',resource_file=prefix+'.resources.json'))
                             time.sleep(args.cooldown)
