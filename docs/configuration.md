@@ -75,3 +75,11 @@ deployment. Config validation stays offline and does not resolve credentials.
 OpenAI uses an HTTPS root origin such as `https://api.openai.com`. Ollama and
 mock accept an explicitly allowed loopback literal/port. Adapter paths are fixed.
 See [execution](execution.md) for TLS, pooling and credential file constraints.
+
+
+## F3 streaming bounds
+
+The stream first_meaningful_ms, idle_ms, write_idle_ms and usage_tail_ms settings
+bound individual phases inside the inherited attempt and request deadlines.
+The pull decoder uses line_max_bytes, frame_max_bytes and buffer_max_bytes.
+It has no prefetch queue. Streaming runtime requires buffer_max_bytes >= 32.

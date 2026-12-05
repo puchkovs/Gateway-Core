@@ -65,3 +65,13 @@ replay. Live provider verification is tracked separately.
 go test ./internal/provider -run '^$' -fuzz '^FuzzDecode$' -fuzztime 5s -parallel 2
 go test ./internal/execution -run '^$' -fuzz '^FuzzEgress$' -fuzztime 5s -parallel 2
 ```
+
+
+## F3 streaming verification
+
+TestStreamingIncrementalWire gates upstream completion until public text is
+observed. TestStreamingCommitOutcomes checks both sides of commitment.
+TestOpenAIStreamingTLSWire verifies the upstream TLS and wire path with local
+fixture trust. TestStreamingClientCancellation, TestStreamingSlowClientBounds
+and TestStreamingOverallDeadline check cleanup. Framing, parser, lifecycle and
+usage invariants have dedicated fuzz campaigns.

@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased — F2
+## Unreleased — F3
+
+Incremental OpenAI SSE and Ollama NDJSON, public gc-chat-1 SSE, bounded
+preflight/idle/write deadlines, cancellation, cumulative usage and terminal
+validation. Counted local streaming fixtures cover interruption and cleanup.
+
+## F2 development milestone
 
 Single-attempt non-streaming OpenAI, Ollama and mock wire profiles. Deployment
 credential binding, DNS/IP validation, verified TLS and bounded HTTP pooling.

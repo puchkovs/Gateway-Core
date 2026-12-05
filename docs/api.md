@@ -1,4 +1,4 @@
-# F2 HTTP surface
+# F3 HTTP surface
 
 The runtime handlers are composed by internal/app.BuildExecution. Foundation.Server
 provides HTTP server configuration for an embedding host. The CLI remains offline.
@@ -39,7 +39,7 @@ no compression. Defaults preserve absence; explicit null is rejected. Exactly on
 token cap is mandatory. stop supports one string or1..4 strings <=256UTF-8 bytes;
 stream_options only include_usage and requires stream=true. Tools, images,
 embeddings, schemas, extension bodies and tenant overrides are rejected.
-Streaming requests are rejected before upstream dispatch.
+Streaming requests require the stream capability and use the public SSE profile.
 
 Discovery has object=list and model rows id/object/created/owned_by. IDs are public
 aliases, owned_by is gateway-core and created=0 is a deterministic unset catalog
@@ -60,3 +60,9 @@ requested alias and nullable usage. The OpenAI or Ollama model identifier and
 provider request ID are internal. An unknown finish produces a safe 502 under
 the closed gc-chat-1 finish enum. See [execution](execution.md) for transport
 and classification details.
+
+
+Stream responses flush assistant role/text, a semantic finish, optional usage and
+one DONE after the upstream terminal gate. Errors after the first write use a
+safe stream_interrupted SSE event when delivery is still possible. See the
+[streaming contract](streaming.md).

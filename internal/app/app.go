@@ -35,17 +35,17 @@ func BuildExecution(c config.Config, peppers map[int][]byte, logger *telemetry.L
 	if err != nil {
 		return nil, err
 	}
-	foundation, err := handlers(c, peppers, snapshot, runner.Execute, logger)
+	foundation, err := handlers(c, peppers, snapshot, runner.Execute, logger, runner.OpenStream)
 	if err != nil {
 		return nil, err
 	}
 	return &Runtime{foundation, runner}, nil
 }
 
-func handlers(c config.Config, peppers map[int][]byte, snapshot *catalog.Snapshot, consume api.PlanConsumer, logger *telemetry.Logger) (*api.Foundation, error) {
+func handlers(c config.Config, peppers map[int][]byte, snapshot *catalog.Snapshot, consume api.PlanConsumer, logger *telemetry.Logger, streams ...api.StreamConsumer) (*api.Foundation, error) {
 	store, err := access.New(c, peppers)
 	if err != nil {
 		return nil, err
 	}
-	return api.New(c, store, planner.New(snapshot), consume, logger)
+	return api.New(c, store, planner.New(snapshot), consume, logger, streams...)
 }

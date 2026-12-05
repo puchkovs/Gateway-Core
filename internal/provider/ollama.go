@@ -19,7 +19,7 @@ func (ollama) Encode(chat domain.ChatRequest, model, _ string) ([]byte, error) {
 	return json.Marshal(struct {
 		input
 		Options ollamaOptions `json:"options"`
-	}{input{Model: model, Messages: messages(chat)}, ollamaOptions{samplingFor(chat), chat.OutputCap()}})
+	}{input{Model: model, Messages: messages(chat), Stream: chat.Stream()}, ollamaOptions{samplingFor(chat), chat.OutputCap()}})
 }
 
 func (ollama) Decode(body []byte, id string) (domain.ChatResult, error) {

@@ -4,10 +4,10 @@ Gateway Core is a standalone AI gateway under development. The Go modular
 monolith separates strict API validation, HMAC bearer access, model discovery,
 safe planning, single-attempt execution and provider wire normalization.
 
-Status: F2 development. Version 0.1.0 is unreleased.
+Status: F3 development. Version 0.1.0 is unreleased.
 
 The HTTP application composes through internal/app.BuildExecution. It supports
-authorized non-streaming gc-chat-1 text completion through OpenAI, Ollama and a
+authorized gc-chat-1 text completion and incremental SSE through OpenAI, Ollama and a
 counted local mock profile. Provider evidence comes from local wire fixtures.
 The executable exposes offline operator commands. Readiness remains 503 and
 metrics remains 501 while their Alpha gates are pending.
@@ -19,7 +19,7 @@ Docker, GPU, databases, provider credentials and runtime downloads are not neede
 From a local checkout or a restored bundle:
 
 ```sh
-git clone gateway-core-f2.bundle gateway-core
+git clone gateway-core-f3.bundle gateway-core
 cd gateway-core
 make build
 bin/gatewaycore version
@@ -53,7 +53,7 @@ After preparation, GOPROXY=off GOSUMDB=off suffice for the standard-library buil
 See [configuration](docs/configuration.md), [architecture](docs/architecture.md),
 [engineering specification](docs/specification.md), [roadmap](docs/roadmap.md),
 [testing](docs/testing.md), [dependencies](docs/dependencies.md) and
-[requirement status](docs/requirements-status.json). See the [F2 execution contract](docs/execution.md) for wire and deployment bounds.
+[requirement status](docs/requirements-status.json). See [execution](docs/execution.md) and [streaming](docs/streaming.md) for wire, lifecycle and deployment bounds.
 
 All original project code is licensed under [MIT](LICENSE). The Go standard
 library notice is preserved in docs/notices. No external runtime modules are

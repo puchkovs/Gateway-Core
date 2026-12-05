@@ -1,4 +1,4 @@
-// Package execution owns one non-streaming provider attempt per admitted plan.
+// Package execution owns one provider attempt per admitted plan.
 package execution
 
 import (
@@ -33,13 +33,14 @@ type Runner struct {
 	transport *http.Transport
 	timeout   time.Duration
 	bodyLimit int64
+	stream    config.Stream
 	logger    *telemetry.Logger
 }
 
 func New(c config.Config, snapshot *catalog.Snapshot, logger *telemetry.Logger) (*Runner, error) {
 	r := &Runner{snapshot: snapshot, bindings: make(map[domain.DeploymentID]binding),
 		transport: newTransport(c), timeout: milliseconds(c.Attempt.TimeoutMs),
-		bodyLimit: int64(c.Response.NonstreamMaxBytes), logger: logger}
+		bodyLimit: int64(c.Response.NonstreamMaxBytes), stream: c.Stream, logger: logger}
 	for _, d := range c.Deployments {
 		deployment, ok := snapshot.Deployment(domain.DeploymentID(d.ID))
 		if !ok {
@@ -69,18 +70,9 @@ func (r *Runner) Execute(ctx context.Context, plan domain.RequestPlan) (domain.C
 	if chat.Stream() {
 		return domain.ChatResult{}, domain.WithParam(domain.UnsupportedCapability, "stream")
 	}
-	if ctx.Err() != nil {
-		return domain.ChatResult{}, ctx.Err()
-	}
-	candidates := plan.Candidates()
-	alias, ok := r.snapshot.Resolve(chat.Model())
-	if !ok || alias.Revision() != plan.AliasRevision() || plan.ConfigRevision() != r.snapshot.Revision() ||
-		plan.Profile() != domain.Chat1 || len(candidates) == 0 || !chat.Valid() || plan.Deadline().IsZero() {
-		return domain.ChatResult{}, domain.Err(domain.Internal)
-	}
-	selected, ok := r.bindings[candidates[0].ID()]
-	if !ok || !slices.Contains(alias.Targets(), candidates[0]) || !selected.deployment.Supports(chat) {
-		return domain.ChatResult{}, domain.Err(domain.Internal)
+	selected, err := r.selectBinding(ctx, plan)
+	if err != nil {
+		return domain.ChatResult{}, err
 	}
 	ctx, cancel := context.WithDeadline(ctx, plan.Deadline())
 	defer cancel()
@@ -100,8 +92,26 @@ func (r *Runner) Execute(ctx context.Context, plan domain.RequestPlan) (domain.C
 	return result, nil
 }
 
-func (r *Runner) attempt(ctx context.Context, b binding, chat domain.ChatRequest) (domain.ChatResult, domain.AttemptError) {
-	var empty domain.ChatResult
+func (r *Runner) selectBinding(ctx context.Context, plan domain.RequestPlan) (binding, error) {
+	chat := plan.Request().Chat()
+	if ctx.Err() != nil {
+		return binding{}, ctx.Err()
+	}
+	candidates := plan.Candidates()
+	alias, ok := r.snapshot.Resolve(chat.Model())
+	if !ok || alias.Revision() != plan.AliasRevision() || plan.ConfigRevision() != r.snapshot.Revision() ||
+		plan.Profile() != domain.Chat1 || len(candidates) == 0 || !chat.Valid() || plan.Deadline().IsZero() {
+		return binding{}, domain.Err(domain.Internal)
+	}
+	selected, ok := r.bindings[candidates[0].ID()]
+	if !ok || !slices.Contains(alias.Targets(), candidates[0]) || !selected.deployment.Supports(chat) {
+		return binding{}, domain.Err(domain.Internal)
+	}
+	return selected, nil
+}
+
+func (r *Runner) open(ctx context.Context, b binding, chat domain.ChatRequest, accept string) (*http.Response, domain.AttemptError) {
+	var empty *http.Response
 	payload, err := b.adapter.Encode(chat, b.deployment.InternalModel(), b.deployment.OpenAIOutputCapField())
 	if err != nil || len(payload) == 0 {
 		return empty, attemptError(domain.UpstreamProtocol, domain.NotDispatched, domain.NotSent, domain.StageUnknown, 0, nil, "")
@@ -124,7 +134,7 @@ func (r *Runner) attempt(ctx context.Context, b binding, chat domain.ChatRequest
 	// A nonempty POST without GetBody or an idempotency header is not replayable.
 	req.GetBody = nil
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Accept", "application/json")
+	req.Header.Set("Accept", accept)
 	ref := b.deployment.Endpoint().CredentialRef()
 	secret, err := credential(ref, b.deployment.Endpoint().Adapter() == "openai")
 	if err != nil {
@@ -150,12 +160,16 @@ func (r *Runner) attempt(ctx context.Context, b binding, chat domain.ChatRequest
 		}
 		return empty, attemptError(code, domain.CertaintyUnknown, send, domain.StageHeaders, 0, nil, "")
 	}
-	defer resp.Body.Close()
+	return resp, domain.AttemptError{}
+}
+
+func responseStatus(resp *http.Response, b binding) (string, domain.AttemptError) {
 	id := resp.Header.Get("X-Request-ID")
 	if !domain.ValidID(id) {
 		id = ""
 	}
 	if resp.StatusCode != http.StatusOK {
+		defer resp.Body.Close()
 		// Read only the bounded error metadata needed by a specific wire profile.
 		code, certainty := domain.UpstreamProtocol, domain.CertaintyUnknown
 		switch resp.StatusCode {
@@ -181,8 +195,22 @@ func (r *Runner) attempt(ctx context.Context, b binding, chat domain.ChatRequest
 				code = domain.OutcomeUnknown
 			}
 		}
-		return empty, attemptError(code, certainty, domain.Sent, domain.StageHeaders, resp.StatusCode, retryAfter(resp.Header.Get("Retry-After"), time.Now()), id)
+		return id, attemptError(code, certainty, domain.Sent, domain.StageHeaders, resp.StatusCode, retryAfter(resp.Header.Get("Retry-After"), time.Now()), id)
 	}
+	return id, domain.AttemptError{}
+}
+
+func (r *Runner) attempt(ctx context.Context, b binding, chat domain.ChatRequest) (domain.ChatResult, domain.AttemptError) {
+	var empty domain.ChatResult
+	resp, outcome := r.open(ctx, b, chat, "application/json")
+	if outcome.Code() != 0 {
+		return empty, outcome
+	}
+	id, outcome := responseStatus(resp, b)
+	if outcome.Code() != 0 {
+		return empty, outcome
+	}
+	defer resp.Body.Close()
 	if !isJSON(resp.Header) || resp.ContentLength > r.bodyLimit {
 		return empty, attemptError(domain.UpstreamProtocol, domain.CertaintyUnknown, domain.Sent, domain.StageBody, resp.StatusCode, nil, id)
 	}

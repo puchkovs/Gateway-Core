@@ -22,8 +22,12 @@ import (
 // PlanConsumer executes a verified plan and returns the canonical result.
 // A nil consumer fails closed.
 type PlanConsumer func(context.Context, domain.RequestPlan) (domain.ChatResult, error)
+type StreamConsumer func(context.Context, domain.RequestPlan) (domain.EventStream, error)
+
 type Foundation struct {
 	settings           config.Request
+	streamSettings     config.Stream
+	stream             StreamConsumer
 	slots              chan struct{}
 	access             *access.Store
 	planner            *planner.Planner
@@ -32,14 +36,18 @@ type Foundation struct {
 	public, management string
 }
 
-func New(c config.Config, a *access.Store, p *planner.Planner, consume PlanConsumer, l *telemetry.Logger) (*Foundation, error) {
+func New(c config.Config, a *access.Store, p *planner.Planner, consume PlanConsumer, l *telemetry.Logger, streams ...StreamConsumer) (*Foundation, error) {
 	if e := config.Validate(c); e != nil {
 		return nil, e
 	}
 	if a == nil || p == nil {
 		return nil, domain.Err(domain.Internal)
 	}
-	return &Foundation{c.Request, make(chan struct{}, c.Admission.HeaderSlots), a, p, consume, l, c.API.Listen, c.Management.Listen}, nil
+	f := &Foundation{settings: c.Request, streamSettings: c.Stream, slots: make(chan struct{}, c.Admission.HeaderSlots), access: a, planner: p, consume: consume, logger: l, public: c.API.Listen, management: c.Management.Listen}
+	if len(streams) > 0 {
+		f.stream = streams[0]
+	}
+	return f, nil
 }
 func (f *Foundation) PublicHandler() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { f.handle(w, r, false) })
@@ -125,6 +133,7 @@ func (f *Foundation) handle(w http.ResponseWriter, r *http.Request, management b
 	code := domain.Internal
 	httpStatus := 500
 	op := domain.Operation("")
+	committed := false
 	fail := func(err error) {
 		// Early rejections must not block while net/http drains an incomplete body.
 		r.Close = true
@@ -134,7 +143,12 @@ func (f *Foundation) handle(w http.ResponseWriter, r *http.Request, management b
 	}
 	defer func() {
 		if recover() != nil {
-			fail(domain.Err(domain.Internal))
+			if !committed {
+				fail(domain.Err(domain.Internal))
+			} else {
+				httpStatus = http.StatusOK
+				code = domain.Internal
+			}
 		}
 		if f.logger != nil {
 			f.logger.Request(id, op, code, httpStatus, time.Since(started))
@@ -312,7 +326,17 @@ func (f *Foundation) handle(w http.ResponseWriter, r *http.Request, management b
 			return
 		}
 		if chat.Stream() {
-			fail(domain.WithParam(domain.UnsupportedCapability, "stream"))
+			if f.stream == nil {
+				fail(domain.WithParam(domain.UnsupportedCapability, "stream"))
+				return
+			}
+			streamCode, err := f.serveStream(ctx, w, plan, started, &committed)
+			if committed {
+				httpStatus = http.StatusOK
+				code = streamCode
+			} else if err != nil {
+				fail(err)
+			}
 			return
 		}
 		if f.consume == nil {

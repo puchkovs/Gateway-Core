@@ -68,7 +68,7 @@ func TestExecutionWire(t *testing.T) {
 				status    int
 			}{
 				{"", validChat, 401}, {f.KeyB, validChat, 403}, {f.KeyA, "{", 400},
-				{f.KeyA, strings.TrimSuffix(validChat, "}") + `,"stream":true}`, 400},
+				{f.KeyA, strings.TrimSuffix(validChat, "}") + `,"stream":true,"stream_options":{"unknown":true}}`, 400},
 			} {
 				assertError(t, send(t, handler, bad.key, "POST", "/v1/chat/completions", bad.body, nil), bad.status)
 			}

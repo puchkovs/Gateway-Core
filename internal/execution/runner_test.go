@@ -23,7 +23,7 @@ import (
 
 const resultBody = `{"choices":[{"index":0,"message":{"role":"assistant","content":"ok"},"finish_reason":"stop"}]}`
 
-func setupRunner(t *testing.T, c config.Config, f testsupport.Identities) (*Runner, domain.RequestPlan) {
+func setupRunner(t *testing.T, c config.Config, f testsupport.Identities, streaming ...bool) (*Runner, domain.RequestPlan) {
 	t.Helper()
 	snapshot, err := catalog.New(c)
 	if err != nil {
@@ -41,7 +41,7 @@ func setupRunner(t *testing.T, c config.Config, f testsupport.Identities) (*Runn
 	if err != nil {
 		t.Fatal(err)
 	}
-	chat, err := domain.NewChat(domain.ChatInput{Model: "chat-a", Messages: []domain.Message{m}, OutputCap: 16})
+	chat, err := domain.NewChat(domain.ChatInput{Model: "chat-a", Messages: []domain.Message{m}, OutputCap: 16, Stream: len(streaming) > 0 && streaming[0]})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -268,5 +268,58 @@ func TestAttemptCancellation(t *testing.T) {
 	case <-cancelled:
 	case <-time.After(3 * time.Second):
 		t.Fatal("upstream request not cancelled")
+	}
+}
+
+func TestOpenAIStreamingTLSWire(t *testing.T) {
+	var hits atomic.Int64
+	fixture := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits.Add(1)
+		raw, err := io.ReadAll(r.Body)
+		if err != nil || r.URL.Path != "/v1/chat/completions" || r.Header.Get("Authorization") != "Bearer synthetic-stream-value" ||
+			r.Header.Get("Accept") != "text/event-stream" || !strings.Contains(string(raw), `"stream":true`) ||
+			!strings.Contains(string(raw), `"stream_options":{"include_usage":true}`) {
+			t.Error("invalid OpenAI stream wire")
+		}
+		w.Header().Set("Content-Type", "text/event-stream")
+		_, _ = io.WriteString(w, "data: {\"choices\":[{\"index\":0,\"delta\":{\"content\":\"hello\"},\"finish_reason\":null}]}\n\n")
+		w.(http.Flusher).Flush()
+		_, _ = io.WriteString(w, "data: {\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n")
+	}))
+	defer fixture.Close()
+	f := testsupport.IdentityFixture(t)
+	c := f.Config
+	c.Providers[0].Adapter = "openai"
+	c.Providers[0].BaseURL = "https://api.openai.com"
+	c.Providers[0].Credential = &config.SecretRef{Env: "GC_F3_TLS_FIXTURE"}
+	for i := range c.Deployments {
+		c.Deployments[i].OpenAIOutputCapField = "max_completion_tokens"
+	}
+	t.Setenv("GC_F3_TLS_FIXTURE", "synthetic-stream-value")
+	r, p := setupRunner(t, c, f, true)
+	u, err := url.Parse(fixture.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	u.Path = "/v1/chat/completions"
+	binding := r.bindings["d-a"]
+	binding.endpoint = endpoint{url: *u, address: fixture.Listener.Addr().String(), local: true}
+	r.bindings["d-a"] = binding
+	roots := x509.NewCertPool()
+	roots.AddCert(fixture.Certificate())
+	r.transport.TLSClientConfig.RootCAs = roots
+	stream, err := r.OpenStream(context.Background(), p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer stream.Close()
+	for i := range 3 {
+		e, err := stream.Next()
+		if err != nil || i == 0 && e.Text != "hello" || i == 1 && e.Finish != domain.FinishStop || i == 2 && !e.Terminal {
+			t.Fatalf("event %d: %+v %v", i, e, err)
+		}
+	}
+	if hits.Load() != 1 {
+		t.Fatal("upstream replay")
 	}
 }

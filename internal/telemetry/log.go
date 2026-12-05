@@ -91,3 +91,26 @@ func (l *Logger) Attempt(id domain.RequestID, outcome domain.AttemptError, laten
 		slog.String("send_state", [...]string{"unknown", "not_sent", "sent"}[send]), slog.String("stage", string(stage)),
 		slog.Int("upstream_status", status), slog.Float64("duration_seconds", min(max(0, latency), 120*time.Second).Seconds()))
 }
+
+// Stream records lifecycle timing and terminal metadata without event data.
+func (l *Logger) Stream(id domain.RequestID, o domain.StreamOutcome) {
+	if !domain.ValidRequestID(id) {
+		return
+	}
+	code := o.Code.String()
+	if o.Code == 0 {
+		code = "success"
+	}
+	l.log.Info("stream_completed", slog.String("request_id", string(id)), slog.String("outcome", code),
+		slog.Int("certainty", int(o.Certainty)), slog.Int("delivery", int(o.Delivery)),
+		slog.Int("usage_completeness", int(o.Usage)), slog.Bool("cancelled", o.Cancelled),
+		slog.Bool("cleanup_failed", o.CleanupFailed), slog.Float64("headers_seconds", o.HeadersLatency.Seconds()),
+		slog.Float64("first_provider_seconds", o.FirstProviderLatency.Seconds()),
+		slog.Float64("first_public_seconds", o.FirstPublicLatency.Seconds()), slog.Float64("duration_seconds", o.Duration.Seconds()))
+}
+
+func (l *Logger) StreamStarted(id domain.RequestID) {
+	if domain.ValidRequestID(id) {
+		l.log.Info("stream_started", slog.String("request_id", string(id)))
+	}
+}

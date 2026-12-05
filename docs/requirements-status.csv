@@ -1,14 +1,14 @@
 requirement_id,target_version,status,implementation_paths,test_ids,verification_result,limitations,planned_verification
-FR-01,0.1,PARTIAL,internal/api;internal/domain;internal/provider;internal/execution,TestChatValidation;TestRejectedInputNeverDispatches;TestExecutionWire;TestExecutionRejectsUnsafeUpstreamResult;FuzzChat,PASS,Non-streaming text chat works through the composed F2 runtime. Streaming pending F3.,"TST-01,26"
+FR-01,0.1,PARTIAL,internal/api;internal/domain;internal/provider;internal/execution,TestStreamingIncrementalWire;TestStreamingCommitOutcomes,PASS,Local non-streaming and streaming text profiles verified; broader Alpha acceptance pending.,"TST-01,26"
 FR-02,0.1,IMPLEMENTED,internal/domain,TestCanonicalInvariants;TestUsageAndFinish;TestUsageDimensions;TestImmutablePlan,PASS,Alpha text canonical contracts verified; future operation profiles remain separate,Contract review + TST-03
-FR-03,0.1,PARTIAL,internal/provider;internal/execution;internal/telemetry,TestWireRequests;TestAttemptFailures;TestNoReplayOnReusedConnection,PASS,Static registry and one non-streaming attempt with typed outcome metadata. OpenStream pending F3.,"TST-03,28"
-FR-04,0.1,PARTIAL,internal/provider;internal/execution;internal/app,TestWireResponses;TestExecutionWire;TestOpenAIHTTPSFixture;FuzzDecode,PASS,"OpenAI, Ollama and mock non-streaming fixtures passed. Streaming pending F3 and live provider verification NOT_RUN.","TST-01,02,03,20"
+FR-03,0.1,IMPLEMENTED,internal/provider;internal/execution;internal/telemetry,TestOpenAIStreamingTLSWire;TestStreamingIncrementalWire;TestNoReplayOnReusedConnection,PASS,Alpha Execute and OpenStream each dispatch one counted attempt with typed outcome metadata.,"TST-03,28"
+FR-04,0.1,PARTIAL,internal/provider;internal/execution;internal/app,TestWireResponses;TestExecutionWire;TestOpenAIHTTPSFixture;TestOpenAIStreamingTLSWire;TestStreamingIncrementalWire,PASS,All three local wire profiles exercised. Live provider verification NOT_RUN.,"TST-01,02,03,20"
 FR-05,0.1,IMPLEMENTED,internal/api;internal/planner;internal/access,TestDiscoveryAndSurface;TestDiscoveryUsesPlanPermissions,PASS,Authorized alias discovery implemented; no live provider availability claim,TST-13
 FR-06,0.1,PARTIAL,internal/catalog;internal/planner;internal/execution,TestAttemptFailures;TestNoReplayOnReusedConnection,PASS,Stable planner ordering and first permitted target dispatch verified. Retry and fallback pending F4.,TST-06
-FR-07,0.1,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,"TST-02,31,32"
+FR-07,0.1,IMPLEMENTED,internal/provider;internal/api;internal/execution,TestIncrementalFraming;TestStreamingIncrementalWire;TestStreamingCommitOutcomes;FuzzSSEFraming;FuzzNDJSONFraming,PASS,"Local text SSE with a checked terminal, no DONE on truncation or interrupted delivery.","TST-02,31,32"
 FR-08,0.1,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,TST-08
 FR-09,0.1,PARTIAL,internal/access;internal/api;internal/execution,TestRejectedInputNeverDispatches;TestExecutionWire;TestCredentialFile;FuzzAuthorization,PASS,Operator-supplied runtime peppers and endpoint-bound credentials. Serving CLI and key bootstrap cross-checks remain.,CLI E2E
-FR-10,0.1,PARTIAL,internal/api;internal/telemetry;internal/execution,TestExecutionWire;TestRejectedInputNeverDispatches,PASS,Request/attempt metadata events. Metrics and full operational telemetry pending.,"TST-18,25"
+FR-10,0.1,PARTIAL,internal/telemetry;internal/api,TestStreamingIncrementalWire;TestStreamingClientCancellation,PASS,"Fixed request, attempt and stream events. Metrics and full operational telemetry pending.","TST-18,25"
 FR-11,0.1,PARTIAL,internal/api,TestDiscoveryAndSurface,PASS,"Liveness implemented; readiness intentionally false, runtime/store/drain readiness pending","TST-15,17"
 FR-12,0.2,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,TST-19
 FR-13,0.2,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,"TST-19,32"
@@ -39,13 +39,13 @@ SEC-01,0.1,PARTIAL,internal/access,TestBearerAuthentication;TestPoliciesFailClos
 SEC-02,0.1,PARTIAL,internal/access;internal/planner;internal/api;internal/execution,TestRejectedInputNeverDispatches;TestExecutionWire;TestAttemptFailures,PASS,Permission checks precede dispatch and executor uses the frozen authorized plan. Future fallback and state isolation remain.,"TST-06,13"
 SEC-03,0.1,PARTIAL,internal/api;internal/telemetry;internal/execution,TestExecutionWire;TestExecutionRejectsUnsafeUpstreamResult;TestAttemptFailures,PASS,"No credential, provider error body or content in request/attempt events. Later telemetry surfaces pending.",TST-18
 SEC-04,0.1,IMPLEMENTED,internal/config;internal/execution;internal/api,TestDialPolicy;TestOpenAIHTTPSFixture;TestAttemptFailures;TestRejectedInputNeverDispatches;FuzzEgress,PASS,"F2 checks literal/resolved IPs, DNS mixed answers, TLS and redirect rejection. Local exception is exact loopback only.",TST-23
-SEC-05,0.1,PARTIAL,internal/api;internal/config;internal/execution;internal/provider,TestRejectedInputNeverDispatches;TestAttemptFailures;TestWireResponses;FuzzDecode,PASS,Bounded non-streaming provider responses. Streaming limits pending F3.,"TST-26,32"
+SEC-05,0.1,PARTIAL,internal/api;internal/provider;internal/execution,TestStreamingSlowClientBounds;TestStreamFrameRejection;FuzzSSEFraming,PASS,Bounded ingress and stream frames with demand-driven reads. Later input profiles require new checks.,"TST-26,32"
 SEC-06,0.1,PARTIAL,go.mod;docs/dependencies.md;docs/notices;docs/f2-verification.json,go mod verify;govulncheck;gitleaks;git fsck,PASS,F2 local scans and dependency verification. Remote CI and release supply-chain acceptance pending.,CI+artifact audit
 SEC-07,0.3,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,"TST-13,29"
 SEC-08,0.1,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,Container smoke/security review
 SEC-09,1.0,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,Threat model review
 REL-01,0.1,PARTIAL,internal/execution;internal/domain,TestNoReplayOnReusedConnection;TestAttemptFailures,PASS,F2 permits one attempt and preserves uncertain outcomes. Retry and fallback pending F4.,"TST-04,05,06,28"
-REL-02,0.1,PARTIAL,internal/api;internal/execution,TestDeadlinesAndCancellation;TestActualHTTPTransport;TestAttemptCancellation,PASS,F2 inherits the overall deadline and bounds/cancels the attempt through body completion. Streaming cancellation pending.,"TST-10,12"
+REL-02,0.1,PARTIAL,internal/api;internal/execution,TestStreamingClientCancellation;TestStreamingOverallDeadline;TestStreamingCommitOutcomes;TestStreamingSlowClientBounds,PASS,"Local request, attempt, first-event, idle and downstream write limits verified. F4 overall reliability acceptance pending.","TST-10,12"
 REL-03,0.1,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,"TST-11,20,31"
 REL-04,0.1,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,"TST-08,10,32 + B4"
 REL-05,0.1,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,TST-17

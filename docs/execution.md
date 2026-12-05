@@ -2,7 +2,7 @@
 
 The HTTP handler accepts authorized gc-chat-1 text requests at
 `POST /v1/chat/completions`. It validates the request and hands an immutable plan
-to `app.BuildExecution`'s runner. F2 rejects streaming before provider dispatch.
+to `app.BuildExecution`'s runner. Streaming shares deployment binding and egress with this path. See [streaming](streaming.md).
 
 | Adapter | Route | Request details | Non-streaming result |
 |---|---|---|---|

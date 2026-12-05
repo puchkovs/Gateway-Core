@@ -17,5 +17,5 @@ No release has been made. Durable budgets, distributed quotas, high availability
 full OpenAI compatibility and measured performance are not F0 capabilities.
 Distributed storage and new API profiles require later ADRs and independent gates.
 
-Current checkpoint: F2 non-streaming single-attempt execution. F3 streaming,
+Current checkpoint: F3 streaming lifecycle and single-attempt execution.
 F4 reliability/admission and F5 Alpha acceptance remain future stages.

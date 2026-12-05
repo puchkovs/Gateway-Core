@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -99,3 +100,55 @@ func (u *Upstream) Done() <-chan struct{}      { return u.done }
 func (u *Upstream) Close() {
 	u.closeOnce.Do(func() { u.cancel(); u.server.Close(); u.server.Client().CloseIdleConnections(); close(u.done) })
 }
+
+// StreamStep emits exactly one write and flush after its optional barrier.
+type StreamStep struct {
+	Data string
+	Wait <-chan struct{}
+}
+
+// StreamingFixture is a counted network fixture with joined request handlers.
+type StreamingFixture struct {
+	Server   *httptest.Server
+	Hits     atomic.Int64
+	Finished chan struct{}
+	cancel   context.CancelFunc
+}
+
+func NewStreamingFixture(media string, status int, steps []StreamStep, inspect func(*http.Request)) *StreamingFixture {
+	lifetime, cancel := context.WithCancel(context.Background())
+	f := &StreamingFixture{Finished: make(chan struct{}, 64), cancel: cancel}
+	f.Server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		f.Hits.Add(1)
+		defer func() {
+			select {
+			case f.Finished <- struct{}{}:
+			default:
+			}
+		}()
+		if inspect != nil {
+			inspect(r)
+		}
+		w.Header().Set("Content-Type", media)
+		w.WriteHeader(status)
+		w.(http.Flusher).Flush()
+		for _, step := range steps {
+			if step.Wait != nil {
+				select {
+				case <-step.Wait:
+				case <-r.Context().Done():
+					return
+				case <-lifetime.Done():
+					return
+				}
+			}
+			if _, err := io.WriteString(w, step.Data); err != nil {
+				return
+			}
+			w.(http.Flusher).Flush()
+		}
+	}))
+	return f
+}
+
+func (f *StreamingFixture) Close() { f.cancel(); f.Server.Close() }

@@ -10,16 +10,24 @@ type openAI struct{}
 
 func (openAI) Path() string { return "/v1/chat/completions" }
 
+type streamOptions struct {
+	IncludeUsage bool `json:"include_usage"`
+}
+
 type openAIRequest struct {
 	input
 	sampling
-	Store               bool `json:"store"`
-	MaxTokens           int  `json:"max_tokens,omitempty"`
-	MaxCompletionTokens int  `json:"max_completion_tokens,omitempty"`
+	Store               bool           `json:"store"`
+	StreamOptions       *streamOptions `json:"stream_options,omitempty"`
+	MaxTokens           int            `json:"max_tokens,omitempty"`
+	MaxCompletionTokens int            `json:"max_completion_tokens,omitempty"`
 }
 
 func (openAI) Encode(chat domain.ChatRequest, model, field string) ([]byte, error) {
-	in := openAIRequest{input: input{Model: model, Messages: messages(chat)}, sampling: samplingFor(chat)}
+	in := openAIRequest{input: input{Model: model, Messages: messages(chat), Stream: chat.Stream()}, sampling: samplingFor(chat)}
+	if chat.Stream() {
+		in.StreamOptions = &streamOptions{true}
+	}
 	switch field {
 	case "max_tokens":
 		in.MaxTokens = chat.OutputCap()
@@ -38,17 +46,7 @@ type openAIResponse struct {
 		Message responseMessage `json:"message"`
 		Finish  string          `json:"finish_reason"`
 	} `json:"choices"`
-	Usage struct {
-		Prompt        *int64 `json:"prompt_tokens"`
-		Completion    *int64 `json:"completion_tokens"`
-		Total         *int64 `json:"total_tokens"`
-		PromptDetails struct {
-			Cached *int64 `json:"cached_tokens"`
-		} `json:"prompt_tokens_details"`
-		CompletionDetails struct {
-			Reasoning *int64 `json:"reasoning_tokens"`
-		} `json:"completion_tokens_details"`
-	} `json:"usage"`
+	Usage openAIUsage     `json:"usage"`
 	Error json.RawMessage `json:"error"`
 }
 
@@ -91,4 +89,16 @@ func OpenAIModelMissing(body []byte) bool {
 		} `json:"error"`
 	}
 	return decode(body, &envelope) == nil && envelope.Error.Code == "model_not_found"
+}
+
+type openAIUsage struct {
+	Prompt        *int64 `json:"prompt_tokens"`
+	Completion    *int64 `json:"completion_tokens"`
+	Total         *int64 `json:"total_tokens"`
+	PromptDetails struct {
+		Cached *int64 `json:"cached_tokens"`
+	} `json:"prompt_tokens_details"`
+	CompletionDetails struct {
+		Reasoning *int64 `json:"reasoning_tokens"`
+	} `json:"completion_tokens_details"`
 }

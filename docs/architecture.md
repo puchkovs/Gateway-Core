@@ -13,7 +13,7 @@ through an operator serve command is an Alpha completion task.
 | access, catalog, planner | Authenticate, intersect scopes, freeze descriptors and plan permitted candidates |
 | api | HTTP validation, plan handoff, completion encoding and safe errors |
 | execution | Bind adapters to deployments, resolve credentials, enforce egress, execute one attempt |
-| provider | Static registry and typed wire encoding/normalization for text chat |
+| provider | Static registry and typed wire encoding, framing and normalization for text chat |
 | telemetry | Fixed request and attempt events |
 | testsupport | Counted local HTTP and synthetic credential fixtures |
 
@@ -24,5 +24,6 @@ Adapters do not perform I/O. The executor owns transport, deadline and outcome
 classification. Secrets stay outside config snapshots, domain and telemetry.
 No SQL, external SDK or dynamic plugin dependency is present.
 
-F3 covers bounded SSE/NDJSON normalization. F4 extends request execution with
+F3 adds bounded stream framing in provider, upstream body ownership in execution
+and downstream commit and terminal ownership in api. F4 extends request execution with
 bounded admission, retry and fallback. F5 closes Alpha acceptance.

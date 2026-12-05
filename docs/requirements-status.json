@@ -4,9 +4,9 @@
     "target_version": "0.1",
     "status": "PARTIAL",
     "implementation_paths": "internal/api;internal/domain;internal/provider;internal/execution",
-    "test_ids": "TestChatValidation;TestRejectedInputNeverDispatches;TestExecutionWire;TestExecutionRejectsUnsafeUpstreamResult;FuzzChat",
+    "test_ids": "TestStreamingIncrementalWire;TestStreamingCommitOutcomes",
     "verification_result": "PASS",
-    "limitations": "Non-streaming text chat works through the composed F2 runtime. Streaming pending F3.",
+    "limitations": "Local non-streaming and streaming text profiles verified; broader Alpha acceptance pending.",
     "planned_verification": "TST-01,26"
   },
   {
@@ -22,11 +22,11 @@
   {
     "requirement_id": "FR-03",
     "target_version": "0.1",
-    "status": "PARTIAL",
+    "status": "IMPLEMENTED",
     "implementation_paths": "internal/provider;internal/execution;internal/telemetry",
-    "test_ids": "TestWireRequests;TestAttemptFailures;TestNoReplayOnReusedConnection",
+    "test_ids": "TestOpenAIStreamingTLSWire;TestStreamingIncrementalWire;TestNoReplayOnReusedConnection",
     "verification_result": "PASS",
-    "limitations": "Static registry and one non-streaming attempt with typed outcome metadata. OpenStream pending F3.",
+    "limitations": "Alpha Execute and OpenStream each dispatch one counted attempt with typed outcome metadata.",
     "planned_verification": "TST-03,28"
   },
   {
@@ -34,9 +34,9 @@
     "target_version": "0.1",
     "status": "PARTIAL",
     "implementation_paths": "internal/provider;internal/execution;internal/app",
-    "test_ids": "TestWireResponses;TestExecutionWire;TestOpenAIHTTPSFixture;FuzzDecode",
+    "test_ids": "TestWireResponses;TestExecutionWire;TestOpenAIHTTPSFixture;TestOpenAIStreamingTLSWire;TestStreamingIncrementalWire",
     "verification_result": "PASS",
-    "limitations": "OpenAI, Ollama and mock non-streaming fixtures passed. Streaming pending F3 and live provider verification NOT_RUN.",
+    "limitations": "All three local wire profiles exercised. Live provider verification NOT_RUN.",
     "planned_verification": "TST-01,02,03,20"
   },
   {
@@ -62,11 +62,11 @@
   {
     "requirement_id": "FR-07",
     "target_version": "0.1",
-    "status": "NOT_IMPLEMENTED",
-    "implementation_paths": "",
-    "test_ids": "",
-    "verification_result": "NOT_RUN",
-    "limitations": "Target functionality belongs to a later stage",
+    "status": "IMPLEMENTED",
+    "implementation_paths": "internal/provider;internal/api;internal/execution",
+    "test_ids": "TestIncrementalFraming;TestStreamingIncrementalWire;TestStreamingCommitOutcomes;FuzzSSEFraming;FuzzNDJSONFraming",
+    "verification_result": "PASS",
+    "limitations": "Local text SSE with a checked terminal, no DONE on truncation or interrupted delivery.",
     "planned_verification": "TST-02,31,32"
   },
   {
@@ -93,10 +93,10 @@
     "requirement_id": "FR-10",
     "target_version": "0.1",
     "status": "PARTIAL",
-    "implementation_paths": "internal/api;internal/telemetry;internal/execution",
-    "test_ids": "TestExecutionWire;TestRejectedInputNeverDispatches",
+    "implementation_paths": "internal/telemetry;internal/api",
+    "test_ids": "TestStreamingIncrementalWire;TestStreamingClientCancellation",
     "verification_result": "PASS",
-    "limitations": "Request/attempt metadata events. Metrics and full operational telemetry pending.",
+    "limitations": "Fixed request, attempt and stream events. Metrics and full operational telemetry pending.",
     "planned_verification": "TST-18,25"
   },
   {
@@ -403,10 +403,10 @@
     "requirement_id": "SEC-05",
     "target_version": "0.1",
     "status": "PARTIAL",
-    "implementation_paths": "internal/api;internal/config;internal/execution;internal/provider",
-    "test_ids": "TestRejectedInputNeverDispatches;TestAttemptFailures;TestWireResponses;FuzzDecode",
+    "implementation_paths": "internal/api;internal/provider;internal/execution",
+    "test_ids": "TestStreamingSlowClientBounds;TestStreamFrameRejection;FuzzSSEFraming",
     "verification_result": "PASS",
-    "limitations": "Bounded non-streaming provider responses. Streaming limits pending F3.",
+    "limitations": "Bounded ingress and stream frames with demand-driven reads. Later input profiles require new checks.",
     "planned_verification": "TST-26,32"
   },
   {
@@ -464,9 +464,9 @@
     "target_version": "0.1",
     "status": "PARTIAL",
     "implementation_paths": "internal/api;internal/execution",
-    "test_ids": "TestDeadlinesAndCancellation;TestActualHTTPTransport;TestAttemptCancellation",
+    "test_ids": "TestStreamingClientCancellation;TestStreamingOverallDeadline;TestStreamingCommitOutcomes;TestStreamingSlowClientBounds",
     "verification_result": "PASS",
-    "limitations": "F2 inherits the overall deadline and bounds/cancels the attempt through body completion. Streaming cancellation pending.",
+    "limitations": "Local request, attempt, first-event, idle and downstream write limits verified. F4 overall reliability acceptance pending.",
     "planned_verification": "TST-10,12"
   },
   {
