@@ -58,11 +58,11 @@ func status(code domain.Code) int {
 		return 413
 	case domain.UnsupportedMediaType:
 		return 415
-	case domain.GatewayRateLimit, domain.UpstreamRateLimit:
+	case domain.GatewayRateLimit, domain.GatewayConcurrencyLimit, domain.UpstreamRateLimit:
 		return 429
 	case domain.UpstreamAuth, domain.UpstreamProtocol, domain.OutcomeUnknown, domain.UpstreamModel:
 		return 502
-	case domain.NoHealthyUpstream, domain.LedgerUnavailable:
+	case domain.GatewayOverloaded, domain.NoHealthyUpstream, domain.LedgerUnavailable:
 		return 503
 	case domain.DeadlineExceeded, domain.UpstreamTimeout:
 		return 504
@@ -101,8 +101,8 @@ func writeError(w http.ResponseWriter, id domain.RequestID, err error) int {
 	if s == 401 {
 		w.Header().Set("WWW-Authenticate", `Bearer realm="gateway-core"`)
 	}
-	if e.Code() == domain.UpstreamRateLimit {
-		var attempt domain.AttemptError
+	if e.Code() == domain.UpstreamRateLimit || e.Code() == domain.GatewayRateLimit {
+		var attempt interface{ RetryAfter() (time.Duration, bool) }
 		if errors.As(err, &attempt) {
 			if retry, ok := attempt.RetryAfter(); ok {
 				seconds := retry / time.Second

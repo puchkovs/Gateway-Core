@@ -230,6 +230,7 @@ func (c Candidate) ID() DeploymentID { return c.id }
 func (c Candidate) Priority() int    { return c.priority }
 
 type PlanInput struct {
+	KeyID           string
 	Request         Request
 	Principal       PrincipalID
 	Tenant          TenantID
@@ -243,6 +244,7 @@ type PlanInput struct {
 	PricingRevision string
 }
 type RequestPlan struct {
+	keyID          string
 	request        Request
 	principal      PrincipalID
 	tenant         TenantID
@@ -257,7 +259,7 @@ type RequestPlan struct {
 }
 
 func NewPlan(in PlanInput) (RequestPlan, error) {
-	if !ValidRequestID(in.Request.ID()) || !in.Request.Chat().Valid() || !ValidID(string(in.Principal)) || !ValidID(string(in.Tenant)) || len(in.ConfigRevision) != 64 || in.AliasRevision < 1 || len(in.Candidates) == 0 || len(in.Candidates) > 8 || in.MaxAttempts < 1 || in.MaxAttempts > 3 || in.ReplayPolicy != "safe_only" || (in.Deadline.IsZero() || time.Until(in.Deadline) <= 0 || time.Until(in.Deadline) > 120*time.Second) || in.Profile != Chat1 || in.PricingRevision != "" {
+	if (in.KeyID != "" && !ValidID(in.KeyID)) || !ValidRequestID(in.Request.ID()) || !in.Request.Chat().Valid() || !ValidID(string(in.Principal)) || !ValidID(string(in.Tenant)) || len(in.ConfigRevision) != 64 || in.AliasRevision < 1 || len(in.Candidates) == 0 || len(in.Candidates) > 8 || in.MaxAttempts < 1 || in.MaxAttempts > 3 || in.ReplayPolicy != "safe_only" || (in.Deadline.IsZero() || time.Until(in.Deadline) <= 0 || time.Until(in.Deadline) > 120*time.Second) || in.Profile != Chat1 || in.PricingRevision != "" {
 		return RequestPlan{}, Err(InvalidRequest)
 	}
 	if _, e := hex.DecodeString(in.ConfigRevision); e != nil {
@@ -270,8 +272,9 @@ func NewPlan(in PlanInput) (RequestPlan, error) {
 		}
 		seen[c.id] = true
 	}
-	return RequestPlan{in.Request, in.Principal, in.Tenant, in.ConfigRevision, in.AliasRevision, slices.Clone(in.Candidates), in.MaxAttempts, in.ReplayPolicy, in.Deadline, in.Profile, in.PricingRevision}, nil
+	return RequestPlan{in.KeyID, in.Request, in.Principal, in.Tenant, in.ConfigRevision, in.AliasRevision, slices.Clone(in.Candidates), in.MaxAttempts, in.ReplayPolicy, in.Deadline, in.Profile, in.PricingRevision}, nil
 }
+func (p RequestPlan) KeyID() string                  { return p.keyID }
 func (p RequestPlan) Request() Request               { return p.request }
 func (p RequestPlan) PrincipalID() PrincipalID       { return p.principal }
 func (p RequestPlan) TenantID() TenantID             { return p.tenant }

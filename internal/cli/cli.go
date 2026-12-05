@@ -13,7 +13,7 @@ import (
 
 var Version = "development"
 
-const help = `Gateway Core (F3 development)
+const help = `Gateway Core (F4 development)
 Usage:
   gatewaycore version
   gatewaycore config validate --config PATH

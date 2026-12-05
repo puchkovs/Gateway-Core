@@ -4,6 +4,7 @@ package execution
 import (
 	"bytes"
 	"context"
+	"errors"
 	"io"
 	"mime"
 	"net/http"
@@ -35,12 +36,16 @@ type Runner struct {
 	bodyLimit int64
 	stream    config.Stream
 	logger    *telemetry.Logger
+	admission *admission
+	jitter    func(time.Duration) time.Duration
+	waitRetry func(context.Context, time.Duration) error
+	shutdown  config.Shutdown
 }
 
 func New(c config.Config, snapshot *catalog.Snapshot, logger *telemetry.Logger) (*Runner, error) {
 	r := &Runner{snapshot: snapshot, bindings: make(map[domain.DeploymentID]binding),
 		transport: newTransport(c), timeout: milliseconds(c.Attempt.TimeoutMs),
-		bodyLimit: int64(c.Response.NonstreamMaxBytes), stream: c.Stream, logger: logger}
+		bodyLimit: int64(c.Response.NonstreamMaxBytes), stream: c.Stream, logger: logger, admission: newAdmission(c), jitter: randomDelay, waitRetry: pause, shutdown: c.Shutdown}
 	for _, d := range c.Deployments {
 		deployment, ok := snapshot.Deployment(domain.DeploymentID(d.ID))
 		if !ok {
@@ -65,49 +70,52 @@ func New(c config.Config, snapshot *catalog.Snapshot, logger *telemetry.Logger) 
 
 func (r *Runner) CloseIdleConnections() { r.transport.CloseIdleConnections() }
 
+type retainThroughDelivery struct{}
+
+// ExecuteForDelivery holds request admission through the HTTP handler's
+// lifetime. The application cancels that context when public delivery ends.
+func (r *Runner) ExecuteForDelivery(ctx context.Context, plan domain.RequestPlan) (domain.ChatResult, error) {
+	return r.Execute(context.WithValue(ctx, retainThroughDelivery{}, true), plan)
+}
+
 func (r *Runner) Execute(ctx context.Context, plan domain.RequestPlan) (domain.ChatResult, error) {
 	chat := plan.Request().Chat()
 	if chat.Stream() {
 		return domain.ChatResult{}, domain.WithParam(domain.UnsupportedCapability, "stream")
 	}
-	selected, err := r.selectBinding(ctx, plan)
-	if err != nil {
-		return domain.ChatResult{}, err
-	}
-	ctx, cancel := context.WithDeadline(ctx, plan.Deadline())
-	defer cancel()
-	ctx, cancelAttempt := context.WithTimeout(ctx, r.timeout)
-	defer cancelAttempt()
-	if ctx.Err() != nil {
-		return domain.ChatResult{}, ctx.Err()
-	}
-	start := time.Now()
-	result, outcome := r.attempt(ctx, selected, chat)
-	if r.logger != nil {
-		r.logger.Attempt(plan.Request().ID(), outcome, time.Since(start))
-	}
-	if outcome.Code() != 0 {
-		return domain.ChatResult{}, outcome
-	}
-	return result, nil
+	var result domain.ChatResult
+	_, err := r.run(ctx, plan, func(ctx context.Context, b binding) (domain.EventStream, error) {
+		value, outcome := r.attempt(ctx, b, chat)
+		if outcome.Code() != 0 {
+			return nil, outcome
+		}
+		result = value
+		return nil, nil
+	})
+	return result, err
 }
 
-func (r *Runner) selectBinding(ctx context.Context, plan domain.RequestPlan) (binding, error) {
+func (r *Runner) candidates(plan domain.RequestPlan) ([]binding, error) {
 	chat := plan.Request().Chat()
-	if ctx.Err() != nil {
-		return binding{}, ctx.Err()
-	}
 	candidates := plan.Candidates()
 	alias, ok := r.snapshot.Resolve(chat.Model())
 	if !ok || alias.Revision() != plan.AliasRevision() || plan.ConfigRevision() != r.snapshot.Revision() ||
-		plan.Profile() != domain.Chat1 || len(candidates) == 0 || !chat.Valid() || plan.Deadline().IsZero() {
-		return binding{}, domain.Err(domain.Internal)
+		plan.Profile() != domain.Chat1 || len(candidates) == 0 || !chat.Valid() || plan.Deadline().IsZero() ||
+		plan.MaxAttempts() < 1 || plan.MaxAttempts() > r.snapshot.Attempts() || plan.ReplayPolicy() != r.snapshot.ReplayPolicy() {
+		return nil, domain.Err(domain.Internal)
 	}
-	selected, ok := r.bindings[candidates[0].ID()]
-	if !ok || !slices.Contains(alias.Targets(), candidates[0]) || !selected.deployment.Supports(chat) {
-		return binding{}, domain.Err(domain.Internal)
+	out := make([]binding, 0, len(candidates))
+	targets := alias.Targets()
+	for _, candidate := range candidates {
+		index := slices.Index(targets, candidate)
+		b, ok := r.bindings[candidate.ID()]
+		if index < 0 || !ok || !b.deployment.Supports(chat) {
+			return nil, domain.Err(domain.Internal)
+		}
+		targets = targets[index+1:]
+		out = append(out, b)
 	}
-	return selected, nil
+	return out, nil
 }
 
 func (r *Runner) open(ctx context.Context, b binding, chat domain.ChatRequest, accept string) (*http.Response, domain.AttemptError) {
@@ -147,6 +155,9 @@ func (r *Runner) open(ctx context.Context, b binding, chat domain.ChatRequest, a
 	resp, err := r.transport.RoundTrip(req)
 	if err != nil {
 		code := transportCode(err)
+		if errors.Is(err, errEndpointPolicy) {
+			code = domain.UpstreamProtocol
+		}
 		if !connected.Load() {
 			stage := domain.StageDial
 			if handshake.Load() {

@@ -2,6 +2,7 @@ package api_test
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -126,5 +127,45 @@ func TestExecutionRejectsUnsafeUpstreamResult(t *testing.T) {
 				t.Fatal("wrong public error, leaked upstream body or repeated attempt")
 			}
 		})
+	}
+}
+
+func TestF4AdmissionOnPublicAndManagementWire(t *testing.T) {
+	var hits atomic.Int64
+	provider := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits.Add(1)
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = io.WriteString(w, mockAnswer)
+	}))
+	defer provider.Close()
+	f := testsupport.IdentityFixture(t)
+	f.Config.Providers[0].BaseURL = provider.URL
+	f.Config.Providers[0].NetworkPolicy.AllowExact = []string{provider.Listener.Addr().String()}
+	f.Config.Limits.RpmPerKey = 1
+	runtime, err := app.BuildExecution(f.Config, f.Peppers, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(runtime.CloseIdleConnections)
+	ready := send(t, runtime.ManagementHandler(), f.KeyA, "GET", "/readyz", "", nil)
+	if ready.Code != 200 {
+		t.Fatal(ready.Code)
+	}
+	w := send(t, runtime.PublicHandler(), f.KeyA, "POST", "/v1/chat/completions", validChat, nil)
+	if w.Code != 200 {
+		t.Fatal(w.Code, w.Body.String())
+	}
+	limited := send(t, runtime.PublicHandler(), f.KeyA, "POST", "/v1/chat/completions", validChat, nil)
+	assertError(t, limited, 429)
+	if limited.Header().Get("Retry-After") != "60" || hits.Load() != 1 {
+		t.Fatal("rate admission leaked a dispatch")
+	}
+	if err = runtime.Shutdown(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	assertError(t, send(t, runtime.ManagementHandler(), f.KeyA, "GET", "/readyz", "", nil), 503)
+	assertError(t, send(t, runtime.PublicHandler(), f.KeyA, "POST", "/v1/chat/completions", validChat, nil), 503)
+	if hits.Load() != 1 {
+		t.Fatal("draining runtime sent a request")
 	}
 }

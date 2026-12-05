@@ -69,7 +69,9 @@ func endpointFor(d catalog.EndpointDescriptor, path string) (endpoint, error) {
 	return endpoint{url: *u, address: address, local: local}, nil
 }
 
-func endpointError() error { return errors.New("execution: invalid endpoint") }
+var errEndpointPolicy = errors.New("execution: invalid endpoint")
+
+func endpointError() error { return errEndpointPolicy }
 
 // Reject ambiguous numeric hosts. Names otherwise use ordinary DNS labels.
 func ambiguousHost(host string) bool {
@@ -138,7 +140,10 @@ func validateAddresses(ctx context.Context, address string, local bool, lookup l
 			return nil, endpointError()
 		}
 		ips, err = lookup(ctx, "ip", host)
-		if err != nil || len(ips) == 0 || len(ips) > 64 {
+		if err != nil {
+			return nil, err
+		}
+		if len(ips) == 0 || len(ips) > 64 {
 			return nil, endpointError()
 		}
 	}

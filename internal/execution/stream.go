@@ -24,10 +24,12 @@ type liveStream struct {
 }
 
 func (r *Runner) OpenStream(ctx context.Context, plan domain.RequestPlan) (domain.EventStream, error) {
-	b, err := r.selectBinding(ctx, plan)
-	if err != nil {
-		return nil, err
-	}
+	return r.run(ctx, plan, func(ctx context.Context, b binding) (domain.EventStream, error) {
+		return r.openStreamAttempt(ctx, b, plan)
+	})
+}
+
+func (r *Runner) openStreamAttempt(attempt context.Context, b binding, plan domain.RequestPlan) (domain.EventStream, error) {
 	if r.stream.BufferMaxBytes < 32 {
 		return nil, domain.Err(domain.UpstreamProtocol)
 	}
@@ -35,9 +37,8 @@ func (r *Runner) OpenStream(ctx context.Context, plan domain.RequestPlan) (domai
 	if !ok || !plan.Request().Chat().Stream() {
 		return nil, domain.WithParam(domain.UnsupportedCapability, "stream")
 	}
-	request, stop := context.WithDeadline(ctx, plan.Deadline())
-	attempt, cancel := context.WithTimeout(request, r.timeout)
-	closeContext := func() { cancel(); stop() }
+	attempt, cancel := context.WithCancel(attempt)
+	closeContext := cancel
 	keep := false
 	defer func() {
 		if !keep {

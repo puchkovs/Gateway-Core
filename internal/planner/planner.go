@@ -65,5 +65,5 @@ func (p *Planner) Plan(ctx context.Context, s access.Subject, r domain.Request) 
 		}
 		return domain.RequestPlan{}, domain.Err(code)
 	}
-	return domain.NewPlan(domain.PlanInput{Request: r, Principal: s.Principal(), Tenant: s.Tenant(), ConfigRevision: p.catalog.Revision(), AliasRevision: a.Revision(), Candidates: allowed, MaxAttempts: p.catalog.Attempts(), ReplayPolicy: p.catalog.ReplayPolicy(), Deadline: deadline, Profile: domain.Chat1})
+	return domain.NewPlan(domain.PlanInput{KeyID: s.KeyID(), Request: r, Principal: s.Principal(), Tenant: s.Tenant(), ConfigRevision: p.catalog.Revision(), AliasRevision: a.Revision(), Candidates: allowed, MaxAttempts: p.catalog.Attempts(), ReplayPolicy: p.catalog.ReplayPolicy(), Deadline: deadline, Profile: domain.Chat1})
 }

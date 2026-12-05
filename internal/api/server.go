@@ -25,6 +25,7 @@ type PlanConsumer func(context.Context, domain.RequestPlan) (domain.ChatResult, 
 type StreamConsumer func(context.Context, domain.RequestPlan) (domain.EventStream, error)
 
 type Foundation struct {
+	ready              func() bool
 	settings           config.Request
 	streamSettings     config.Stream
 	stream             StreamConsumer
@@ -48,6 +49,13 @@ func New(c config.Config, a *access.Store, p *planner.Planner, consume PlanConsu
 		f.stream = streams[0]
 	}
 	return f, nil
+}
+
+// WithReadiness binds the execution runtime before serving traffic.
+func (f *Foundation) WithReadiness(ready func() bool) *Foundation {
+	bound := *f
+	bound.ready = ready
+	return &bound
 }
 func (f *Foundation) PublicHandler() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { f.handle(w, r, false) })
@@ -218,6 +226,11 @@ func (f *Foundation) handle(w http.ResponseWriter, r *http.Request, management b
 	if management {
 		if path == "/metrics" {
 			fail(domain.Err(domain.UnsupportedEndpoint))
+		} else if f.ready != nil && f.ready() {
+			w.Header().Set("Content-Type", "application/json")
+			code = 0
+			httpStatus = http.StatusOK
+			_, _ = io.WriteString(w, "{\"status\":\"ready\"}\n")
 		} else {
 			fail(domain.Err(domain.NoHealthyUpstream))
 		}
@@ -359,6 +372,12 @@ func (f *Foundation) handle(w http.ResponseWriter, r *http.Request, management b
 		}
 		w.Header().Set("Content-Type", "application/json")
 		httpStatus, code = http.StatusOK, 0
+		if deadline, ok := ctx.Deadline(); ok {
+			controller := http.NewResponseController(w)
+			if controller.SetWriteDeadline(deadline) == nil {
+				defer controller.SetWriteDeadline(time.Time{})
+			}
+		}
 		_ = json.NewEncoder(w).Encode(response)
 	}
 }

@@ -29,6 +29,8 @@ const (
 	UpstreamRateLimit
 	UpstreamTimeout
 	UpstreamModel
+	GatewayConcurrencyLimit
+	GatewayOverloaded
 )
 
 type Error struct {
@@ -37,7 +39,7 @@ type Error struct {
 }
 
 func Err(c Code) *Error {
-	if c < InvalidRequest || c > UpstreamModel {
+	if c < InvalidRequest || c > GatewayOverloaded {
 		c = Internal
 	}
 	return &Error{code: c}
@@ -86,6 +88,10 @@ func (c Code) String() string {
 		return "unsupported_media_type"
 	case UnsupportedHeader:
 		return "unsupported_header"
+	case GatewayConcurrencyLimit:
+		return "gateway_concurrency_limit"
+	case GatewayOverloaded:
+		return "gateway_overloaded"
 	case GatewayRateLimit:
 		return "gateway_rate_limit"
 	case LedgerUnavailable:
@@ -218,3 +224,10 @@ func (a AttemptError) Usage() (Usage, bool) {
 	return *a.usage, true
 }
 func (a AttemptError) ProviderRequestID() string { return a.providerRequestID }
+
+// RateError carries a safe, relative local admission hint.
+type RateError struct{ Wait time.Duration }
+
+func (e RateError) Error() string                     { return Err(GatewayRateLimit).Error() }
+func (e RateError) Unwrap() error                     { return Err(GatewayRateLimit) }
+func (e RateError) RetryAfter() (time.Duration, bool) { return e.Wait, e.Wait >= 0 }

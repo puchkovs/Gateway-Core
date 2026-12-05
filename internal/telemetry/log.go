@@ -114,3 +114,42 @@ func (l *Logger) StreamStarted(id domain.RequestID) {
 		l.log.Info("stream_started", slog.String("request_id", string(id)))
 	}
 }
+
+// RouteAttempt records a bounded attempt ordinal and route decision.
+func (l *Logger) RouteAttempt(id domain.RequestID, ordinal int, fallback, streamOpened bool, active int, err error, duration time.Duration) {
+	if !domain.ValidRequestID(id) || ordinal < 1 || ordinal > 3 {
+		return
+	}
+	code := "success"
+	var attempt domain.AttemptError
+	certainty := domain.Completed
+	if streamOpened {
+		code = "stream_open"
+		certainty = domain.CertaintyUnknown
+	}
+	stage := domain.StageUnknown
+	send := domain.SendUnknown
+	status := 0
+	if err == nil {
+		send = domain.Sent
+		status = 200
+		stage = domain.StageBody
+		if streamOpened {
+			stage = domain.StageHeaders
+		}
+	}
+	if err != nil {
+		code = "internal_error"
+		certainty = domain.CertaintyUnknown
+		if errors.As(err, &attempt) {
+			code = attempt.Code().String()
+			certainty = attempt.Certainty()
+			stage = attempt.Stage()
+			send = attempt.SendState()
+			status, _ = attempt.HTTPStatus()
+		}
+	}
+	l.log.Info("attempt_completed", slog.String("request_id", string(id)), slog.Int("attempt", ordinal),
+		slog.Bool("retry", ordinal > 1), slog.Bool("fallback", fallback), slog.String("outcome", code),
+		slog.Int("certainty", int(certainty)), slog.Int("send_state", int(send)), slog.String("stage", string(stage)), slog.Int("upstream_status", status), slog.Int("active_requests", active), slog.Float64("duration_seconds", duration.Seconds()))
+}

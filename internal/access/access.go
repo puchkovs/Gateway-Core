@@ -14,11 +14,13 @@ import (
 
 type scope struct{ aliases, ops, deployments []string }
 type Subject struct {
+	keyID     string
 	principal domain.PrincipalID
 	tenant    domain.TenantID
 	scopes    []scope
 }
 
+func (s Subject) KeyID() string                 { return s.keyID }
 func (s Subject) Principal() domain.PrincipalID { return s.principal }
 func (s Subject) Tenant() domain.TenantID       { return s.tenant }
 func (s Subject) Allows(op domain.Operation, alias domain.ModelAlias, deployment domain.DeploymentID) bool {
@@ -89,7 +91,7 @@ func New(c config.Config, peppers map[int][]byte) (*Store, error) {
 		if ops == nil {
 			ops = []string{"chat", "models"}
 		}
-		subject := Subject{principal: domain.PrincipalID(k.ID), tenant: domain.TenantID(k.Tenant), scopes: []scope{cp(k.AllowAliases, ops, k.AllowDeployments)}}
+		subject := Subject{keyID: k.ID, principal: domain.PrincipalID(k.ID), tenant: domain.TenantID(k.Tenant), scopes: []scope{cp(k.AllowAliases, ops, k.AllowDeployments)}}
 		enabled := true
 		if c.Tenants != nil {
 			t := tenants[k.Tenant]

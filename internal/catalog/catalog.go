@@ -95,7 +95,12 @@ func New(c config.Config) (*Snapshot, error) {
 			}
 			targets = append(targets, target)
 		}
-		sort.SliceStable(targets, func(i, j int) bool { return targets[i].Priority() < targets[j].Priority() })
+		sort.SliceStable(targets, func(i, j int) bool {
+			if targets[i].Priority() == targets[j].Priority() {
+				return targets[i].ID() < targets[j].ID()
+			}
+			return targets[i].Priority() < targets[j].Priority()
+		})
 		s.aliases[domain.ModelAlias(a.ID)] = Alias{domain.ModelAlias(a.ID), a.Revision, targets}
 	}
 	return s, nil
