@@ -28,6 +28,7 @@ const (
 	Cancelled
 	UpstreamRateLimit
 	UpstreamTimeout
+	UpstreamModel
 )
 
 type Error struct {
@@ -36,7 +37,7 @@ type Error struct {
 }
 
 func Err(c Code) *Error {
-	if c < InvalidRequest || c > UpstreamTimeout {
+	if c < InvalidRequest || c > UpstreamModel {
 		c = Internal
 	}
 	return &Error{code: c}
@@ -101,6 +102,8 @@ func (c Code) String() string {
 		return "upstream_rate_limit"
 	case UpstreamTimeout:
 		return "upstream_timeout"
+	case UpstreamModel:
+		return "upstream_model_error"
 	default:
 		return "internal_error"
 	}
@@ -135,7 +138,7 @@ type AttemptError struct {
 }
 
 func NewAttemptError(code Code, certainty ExecutionCertainty, send SendState) (AttemptError, error) {
-	if (code != UpstreamAuth && code != UpstreamProtocol && code != OutcomeUnknown && code != DeadlineExceeded && code != Cancelled && code != UpstreamRateLimit && code != UpstreamTimeout) || certainty > Completed || send > Sent || certainty == NotDispatched && send != NotSent || certainty == Completed && send != Sent {
+	if (code != UpstreamAuth && code != UpstreamProtocol && code != OutcomeUnknown && code != DeadlineExceeded && code != Cancelled && code != UpstreamRateLimit && code != UpstreamTimeout && code != UpstreamModel) || certainty > Completed || send > Sent || certainty == NotDispatched && send != NotSent || certainty == Completed && send != Sent {
 		return AttemptError{}, Err(InvalidRequest)
 	}
 	return AttemptError{code: code, certainty: certainty, send: send}, nil

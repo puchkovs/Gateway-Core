@@ -112,3 +112,18 @@ func FuzzDecode(f *testing.F) {
 		}
 	})
 }
+
+func TestOpenAIModelErrorCode(t *testing.T) {
+	if !OpenAIModelMissing([]byte(`{"error":{"code":"model_not_found","message":"provider-private-value"}}`)) {
+		t.Fatal("allowlisted code not recognized")
+	}
+	for _, body := range []string{
+		`{"error":{"message":"model_not_found"}}`,
+		`{"error":{"code":"unknown"}}`,
+		`{"error":{"code":"model_not_found","code":"model_not_found"}}`,
+	} {
+		if OpenAIModelMissing([]byte(body)) {
+			t.Fatal("non-allowlisted code accepted")
+		}
+	}
+}

@@ -82,3 +82,13 @@ func (mock) Encode(chat domain.ChatRequest, model, _ string) ([]byte, error) {
 func (mock) Decode(body []byte, id string) (domain.ChatResult, error) {
 	return decodeOpenAI(body, id, "mock-chat-nonstream-v1")
 }
+
+// OpenAIModelMissing matches only the allowlisted error code.
+func OpenAIModelMissing(body []byte) bool {
+	var envelope struct {
+		Error struct {
+			Code string `json:"code"`
+		} `json:"error"`
+	}
+	return decode(body, &envelope) == nil && envelope.Error.Code == "model_not_found"
+}

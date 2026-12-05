@@ -10,6 +10,7 @@ import (
 	"net/http/httptrace"
 	"slices"
 	"strconv"
+	"strings"
 	"sync/atomic"
 	"time"
 
@@ -155,7 +156,7 @@ func (r *Runner) attempt(ctx context.Context, b binding, chat domain.ChatRequest
 		id = ""
 	}
 	if resp.StatusCode != http.StatusOK {
-		// Closing unread error bodies is a zero-byte drain. Never retain upstream errors.
+		// Read only the bounded error metadata needed by a specific wire profile.
 		code, certainty := domain.UpstreamProtocol, domain.CertaintyUnknown
 		switch resp.StatusCode {
 		case http.StatusUnauthorized, http.StatusForbidden:
@@ -164,6 +165,17 @@ func (r *Runner) attempt(ctx context.Context, b binding, chat domain.ChatRequest
 			code = domain.UpstreamRateLimit
 		case http.StatusRequestTimeout:
 			code = domain.UpstreamTimeout
+		case http.StatusNotFound:
+			adapter := b.deployment.Endpoint().Adapter()
+			if adapter == "ollama" {
+				code = domain.UpstreamModel
+			} else if adapter == "openai" && isJSON(resp.Header) {
+				const limit = 64 * 1024
+				body, readErr := io.ReadAll(io.LimitReader(resp.Body, limit+1))
+				if readErr == nil && len(body) <= limit && provider.OpenAIModelMissing(body) {
+					code = domain.UpstreamModel
+				}
+			}
 		default:
 			if resp.StatusCode >= 500 {
 				code = domain.OutcomeUnknown
@@ -171,10 +183,7 @@ func (r *Runner) attempt(ctx context.Context, b binding, chat domain.ChatRequest
 		}
 		return empty, attemptError(code, certainty, domain.Sent, domain.StageHeaders, resp.StatusCode, retryAfter(resp.Header.Get("Retry-After"), time.Now()), id)
 	}
-	media, params, mimeErr := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-	charset := params["charset"]
-	if mimeErr != nil || media != "application/json" || charset != "" && charset != "utf-8" && charset != "UTF-8" ||
-		resp.Header.Get("Content-Encoding") != "" || resp.ContentLength > r.bodyLimit {
+	if !isJSON(resp.Header) || resp.ContentLength > r.bodyLimit {
 		return empty, attemptError(domain.UpstreamProtocol, domain.CertaintyUnknown, domain.Sent, domain.StageBody, resp.StatusCode, nil, id)
 	}
 	body, err := io.ReadAll(io.LimitReader(resp.Body, r.bodyLimit+1))
@@ -189,6 +198,12 @@ func (r *Runner) attempt(ctx context.Context, b binding, chat domain.ChatRequest
 		return empty, attemptError(domain.UpstreamProtocol, domain.CertaintyUnknown, domain.Sent, domain.StageBody, resp.StatusCode, nil, id)
 	}
 	return result, domain.AttemptError{}
+}
+
+func isJSON(header http.Header) bool {
+	media, params, err := mime.ParseMediaType(header.Get("Content-Type"))
+	charset := params["charset"]
+	return err == nil && media == "application/json" && (charset == "" || strings.EqualFold(charset, "utf-8")) && header.Get("Content-Encoding") == ""
 }
 
 func attemptError(code domain.Code, certainty domain.ExecutionCertainty, send domain.SendState, stage domain.AttemptStage, status int, retry *time.Duration, id string) domain.AttemptError {

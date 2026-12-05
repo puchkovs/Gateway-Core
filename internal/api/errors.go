@@ -60,7 +60,7 @@ func status(code domain.Code) int {
 		return 415
 	case domain.GatewayRateLimit, domain.UpstreamRateLimit:
 		return 429
-	case domain.UpstreamAuth, domain.UpstreamProtocol, domain.OutcomeUnknown:
+	case domain.UpstreamAuth, domain.UpstreamProtocol, domain.OutcomeUnknown, domain.UpstreamModel:
 		return 502
 	case domain.NoHealthyUpstream, domain.LedgerUnavailable:
 		return 503

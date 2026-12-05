@@ -21,8 +21,8 @@ and usage subsets are internal. Incomplete public usage is null.
 A shared pooled HTTP/1.1 transport has configured dial/TLS/header deadlines, a
 16 KiB response-header limit, bounded connection counts and a 30-second idle
 pool expiry. The attempt timeout covers the full response read and is capped by
-the plan deadline. The response body limit defaults to 1 MiB. Error bodies are
-closed without being read. Cancellation interrupts DNS, TCP, TLS or body I/O.
+the plan deadline. The response body limit defaults to 1 MiB. Error bodies are normally closed unread. A bounded OpenAI 404 envelope is checked
+for the model-not-found code. Raw provider messages are discarded. Cancellation interrupts DNS, TCP, TLS or body I/O.
 Use Runtime.CloseIdleConnections when the embedding host retires the runtime.
 
 Only operator-configured root origins are accepted. HTTPS verifies the original
