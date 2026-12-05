@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -255,5 +256,68 @@ func TestStreamingOverallDeadline(t *testing.T) {
 	case <-fixture.Finished:
 	case <-time.After(time.Second):
 		t.Fatal("deadline did not close upstream")
+	}
+}
+
+func TestConcurrentStreamingAndRejectedDispatch(t *testing.T) {
+	fixture := testsupport.NewStreamingFixture("text/event-stream", 200, []testsupport.StreamStep{{Data: sseText + sseFinish + sseDone}}, nil)
+	defer fixture.Close()
+	server, key := streamGateway(t, fixture, "mock", nil)
+	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
+	defer cancel()
+	rejected := requestStream(t, ctx, server, "invalid", false)
+	if rejected.StatusCode != 401 || fixture.Hits.Load() != 0 {
+		t.Fatal("unauthorized stream dispatched")
+	}
+	_ = rejected.Body.Close()
+	const n = 8
+	failures := make(chan error, n)
+	for range n {
+		go func() {
+			raw := strings.TrimSuffix(validChat, "}") + `,"stream":true}`
+			req, err := http.NewRequestWithContext(ctx, "POST", server.URL+"/v1/chat/completions", strings.NewReader(raw))
+			if err != nil {
+				failures <- err
+				return
+			}
+			req.Header.Set("Authorization", "Bearer "+key)
+			req.Header.Set("Content-Type", "application/json")
+			res, err := server.Client().Do(req)
+			if err != nil {
+				failures <- err
+				return
+			}
+			defer res.Body.Close()
+			data, err := io.ReadAll(res.Body)
+			if err == nil && (res.StatusCode != 200 || strings.Count(string(data), "[DONE]") != 1 || strings.Contains(string(data), `"usage"`)) {
+				err = fmt.Errorf("invalid concurrent response status %d", res.StatusCode)
+			}
+			failures <- err
+		}()
+	}
+	for range n {
+		if err := <-failures; err != nil {
+			t.Error(err)
+		}
+	}
+	if fixture.Hits.Load() != n {
+		t.Fatal("incorrect upstream attempt count", fixture.Hits.Load())
+	}
+}
+
+func TestStreamingRefusalDoesNotExposeRawData(t *testing.T) {
+	refusal := "data: {\"choices\":[{\"index\":0,\"delta\":{\"refusal\":\"private-fixture-reason\"}}]}\n\n"
+	fixture := testsupport.NewStreamingFixture("text/event-stream", 200, []testsupport.StreamStep{{Data: refusal + refusal + sseFinish + sseDone}}, nil)
+	defer fixture.Close()
+	server, key := streamGateway(t, fixture, "mock", nil)
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	res := requestStream(t, ctx, server, key, false)
+	raw, err := io.ReadAll(res.Body)
+	body := string(raw)
+	if err != nil || res.StatusCode != 200 || strings.Contains(body, "private-fixture-reason") ||
+		strings.Count(body, "The model declined to respond.") != 1 || !strings.Contains(body, "content_filter") ||
+		strings.Count(body, "[DONE]") != 1 {
+		t.Fatalf("invalid refusal: %v %s", err, body)
 	}
 }

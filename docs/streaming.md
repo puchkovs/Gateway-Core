@@ -62,3 +62,12 @@ Counted localhost fixtures exercise fragmented frames, a verified local OpenAI
 TLS stream, native Ollama NDJSON and public SSE. Local fixture coverage does not
 establish live provider compatibility. Tool/reasoning events, retry, fallback,
 admission and durable accounting remain outside F3.
+
+## Threat coverage
+
+Credential access and outbound origin validation remain on the execution boundary.
+The public writer emits only typed text/finish/usage and a fixed error envelope.
+A provider refusal emits a fixed message and content_filter, with provider detail
+discarded. Repeated refusal fragments cannot duplicate the public message.
+Oversized or malformed records terminate the attempt. Client-controlled headers
+are not forwarded. Neither reconnect nor an interrupted stream can replay work.

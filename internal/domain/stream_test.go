@@ -1,6 +1,9 @@
 package domain
 
-import "testing"
+import (
+	"math"
+	"testing"
+)
 
 func FuzzStreamUsage(f *testing.F) {
 	f.Add(int64(4), int64(6), int64(8))
@@ -21,7 +24,7 @@ func FuzzStreamUsage(f *testing.F) {
 		previous, _ := NewUsage(before, Count{}, Count{}, Count{}, UsageReported, UsagePartial)
 		update, _ := NewUsage(current, Count{}, out, Count{}, UsageReported, UsagePartial)
 		merged, err := MergeStreamUsage(&previous, update, true)
-		if a > b {
+		if a > b || b > math.MaxInt64-c {
 			if err == nil {
 				t.Fatal("counter regression accepted")
 			}

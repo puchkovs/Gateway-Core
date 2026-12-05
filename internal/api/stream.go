@@ -21,15 +21,16 @@ const (
 )
 
 type lifecycle struct {
-	phase  streamPhase
-	role   bool
-	usage  *domain.Usage
-	finish domain.FinishReason
+	phase   streamPhase
+	role    bool
+	refusal bool
+	usage   *domain.Usage
+	finish  domain.FinishReason
 }
 
 func (s *lifecycle) accept(e domain.StreamEvent) error {
 	if s.phase == closed || e.Role && (s.role || s.phase != preflight) ||
-		s.phase == draining && (e.Text != "" || e.Finish != "") {
+		s.phase == draining && (e.Refusal || e.Text != "" || e.Finish != "") {
 		return domain.Err(domain.UpstreamProtocol)
 	}
 	if e.Finish != "" {
@@ -58,7 +59,10 @@ func (s *lifecycle) accept(e domain.StreamEvent) error {
 	if e.Role {
 		s.role = true
 	}
-	if s.phase == preflight && (e.Text != "" || e.Finish != "") {
+	if e.Refusal {
+		s.refusal = true
+	}
+	if s.phase == preflight && (e.Refusal || e.Text != "" || e.Finish != "") {
 		s.phase = delivering
 	}
 	if e.Finish != "" {
@@ -179,6 +183,10 @@ func (f *Foundation) serveStream(ctx context.Context, w http.ResponseWriter, pla
 		if err != nil {
 			return fail(err)
 		}
+		priorRefusal := state.refusal
+		if ev.Finish != "" && (priorRefusal || ev.Refusal) && (ev.Finish == domain.FinishStop || ev.Finish == domain.FinishLength) {
+			ev.Finish = domain.FinishFilter
+		}
 		if err = state.accept(ev); err != nil {
 			return fail(err)
 		}
@@ -208,7 +216,10 @@ func (f *Foundation) serveStream(ctx context.Context, w http.ResponseWriter, pla
 			writtenRole = true
 			outcome.FirstPublicLatency = time.Since(started)
 		}
-		if ev.Text != "" && ev.Finish != domain.FinishFilter {
+		if ev.Refusal && !priorRefusal {
+			ev.Text = "The model declined to respond."
+		}
+		if ev.Text != "" && (!state.refusal || ev.Refusal && !priorRefusal) && (ev.Finish != domain.FinishFilter || ev.Refusal) {
 			chunk.Choices = []streamChoice{{Delta: streamDelta{Content: ev.Text}}}
 			if err = writer.json(chunk); err != nil {
 				return domain.Cancelled, err

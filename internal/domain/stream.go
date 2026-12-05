@@ -1,11 +1,15 @@
 package domain
 
-import "time"
+import (
+	"math"
+	"time"
+)
 
 // StreamEvent is one atomic normalized input to the lifecycle. A native final
 // record can contain text, finish and usage together. Heartbeats yield no event.
 type StreamEvent struct {
 	Role     bool
+	Refusal  bool
 	Text     string
 	Finish   FinishReason
 	Usage    *Usage
@@ -70,6 +74,9 @@ func MergeStreamUsage(previous *Usage, update Usage, final bool) (Usage, error) 
 		if merged.known {
 			quality = UsageReported
 		}
+	}
+	if inputs[0].known && inputs[1].known && inputs[0].value > math.MaxInt64-inputs[1].value {
+		return Usage{}, Err(UpstreamProtocol)
 	}
 	completeness := UsagePartial
 	if final && inputs[0].known && inputs[1].known {

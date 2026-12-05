@@ -86,7 +86,7 @@ func (r *Runner) OpenStream(ctx context.Context, plan domain.RequestPlan) (domai
 func (s *liveStream) Start() domain.StreamStart { return s.start }
 
 func useful(e domain.StreamEvent) bool {
-	return e.Role || e.Text != "" || e.Finish != "" || e.Usage != nil || e.Terminal
+	return e.Role || e.Refusal || e.Text != "" || e.Finish != "" || e.Usage != nil || e.Terminal
 }
 
 func (s *liveStream) Next() (domain.StreamEvent, error) {
@@ -132,7 +132,7 @@ func (s *liveStream) Next() (domain.StreamEvent, error) {
 	}
 	// A usage-only update before the first meaningful generation event cannot
 	// extend preflight.
-	if event.Text != "" || event.Finish != "" {
+	if event.Refusal || event.Text != "" || event.Finish != "" {
 		s.first = true
 	}
 	if event.Finish != "" || event.Terminal {

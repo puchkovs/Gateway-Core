@@ -109,6 +109,7 @@ func decodeSSE(body []byte) (domain.StreamEvent, error) {
 			return ev, protocol()
 		}
 		ev.Role = delta.Role != ""
+		ev.Refusal = delta.Refusal != nil
 		if delta.Content != nil {
 			ev.Text = *delta.Content
 		}
@@ -141,6 +142,7 @@ func decodeNDJSON(body []byte) (domain.StreamEvent, error) {
 	if decode(body, &wire) != nil || !absent(wire.Error) || wire.Done == nil || wire.Message == nil || !validDelta(*wire.Message) {
 		return ev, protocol()
 	}
+	ev.Refusal = wire.Message.Refusal != nil
 	if wire.Message.Content != nil {
 		ev.Text = *wire.Message.Content
 	}
@@ -164,5 +166,5 @@ func decodeNDJSON(body []byte) (domain.StreamEvent, error) {
 }
 
 func validDelta(d responseMessage) bool {
-	return (d.Role == "" || d.Role == "assistant") && d.Refusal == nil && d.Thinking == nil && absent(d.Tools) && absent(d.Function) && absent(d.Audio) && absent(d.Images)
+	return (d.Role == "" || d.Role == "assistant") && !(d.Refusal != nil && d.Content != nil && *d.Content != "") && d.Thinking == nil && absent(d.Tools) && absent(d.Function) && absent(d.Audio) && absent(d.Images)
 }
