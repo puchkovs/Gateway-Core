@@ -86,7 +86,7 @@ func TestOpenAIHTTPSFixture(t *testing.T) {
 		t.Run(field, func(t *testing.T) {
 			var calls atomic.Int64
 			s := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				calls.Add(1)
+				number := calls.Add(1)
 				raw, err := io.ReadAll(r.Body)
 				if err != nil || r.URL.Path != "/v1/chat/completions" || r.ProtoMajor != 1 ||
 					r.Header.Get("Authorization") != "Bearer synthetic-provider-value" ||
@@ -94,6 +94,11 @@ func TestOpenAIHTTPSFixture(t *testing.T) {
 					t.Error("incorrect HTTPS request")
 				}
 				w.Header().Set("Content-Type", "application/json")
+				if number == 2 {
+					w.WriteHeader(http.StatusNotFound)
+					_, _ = io.WriteString(w, `{"error":{"code":"model_not_found","message":"fixture-private-value"}}`)
+					return
+				}
 				_, _ = io.WriteString(w, resultBody)
 			}))
 			defer s.Close()
@@ -131,6 +136,11 @@ func TestOpenAIHTTPSFixture(t *testing.T) {
 			result, err := runner.Execute(context.Background(), plan)
 			if err != nil || result.Content() != "ok" || calls.Load() != 1 {
 				t.Fatalf("trusted fixture did not execute exactly once: %v", err)
+			}
+			_, err = runner.Execute(context.Background(), plan)
+			requireAttempt(t, err, domain.UpstreamModel, domain.CertaintyUnknown, domain.Sent)
+			if calls.Load() != 2 || strings.Contains(err.Error(), "fixture-private-value") {
+				t.Fatal("missing model was replayed or leaked")
 			}
 		})
 	}
