@@ -92,3 +92,10 @@ logical limit and retries.replay_policy is safe_only. The admission block govern
 logical and deployment capacity and queue bounds. limits.rpm_per_key configures
 the local token bucket. Plan and transport deadlines constrain admission,
 backoff, and all later attempts. Config validation remains offline.
+
+
+Serve validates both listener configurations and checks runtime key/provider
+secret references before binding. Alpha uses one pepper reference at version 1.
+See [operations](operations.md) for exit codes, key creation and live opt-in.
+Ollama and OpenAI example files are offline templates. Before serving, populate
+approved model identifiers and provision client keys using the operator workflow.

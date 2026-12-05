@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Exercise the actual Alpha binary with counted HTTP/TLS fixtures."""
 import argparse
-import contextlib
 import http.client
 import json
 import os
@@ -24,9 +23,11 @@ def port():
         return sock.getsockname()[1]
 
 
-def request(address, route, token=None, body=None, hold=False):
+def request(address, route, token=None, body=None, hold=False, extra_headers=None):
     conn = http.client.HTTPConnection('127.0.0.1', address, timeout=3)
     headers = {'Authorization': 'Bearer '+token} if token else {}
+    if extra_headers:
+        headers.update(extra_headers)
     if body is not None:
         headers['Content-Type'] = 'application/json'
     conn.request('POST' if body is not None else 'GET', route, body, headers)
@@ -134,10 +135,24 @@ def execute(binary, adapter, public_ip, results):
                 assert b'gateway_fallbacks_total 4' in metrics and b'gateway_attempts_total 4' in metrics
             context=None
             if adapter=='ollama':
+                deadline_response,deadline_conn=request(
+                    http,route,keys[0],payload('fixture stall stream',stream=True),hold=True,
+                    extra_headers={'X-Gateway-Timeout-Ms':'100'})
+                try:
+                    body=deadline_response.read()
+                except http.client.IncompleteRead as exc:
+                    # At the overall write deadline, clean chunk closure is not guaranteed.
+                    body=exc.partial
+                finally:
+                    deadline_conn.close()
+                assert deadline_response.status==200 and b'[DONE]' not in body and fixture.cancelled.wait(1)
+                fixture.cancelled.clear()
+                fixture.entered.clear()
                 context=request(http,route,keys[0],payload('fixture stall stream',stream=True),hold=True)
                 assert context[0].status==200 and fixture.entered.wait(1)
             proc.send_signal(signal.SIGTERM if adapter!='openai' else signal.SIGINT)
             if adapter=='ollama':
+                proc.send_signal(signal.SIGINT)
                 assert fixture.cancelled.wait(2)
                 context[1].close()
             assert proc.wait(timeout=3)==0

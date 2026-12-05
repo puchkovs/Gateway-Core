@@ -1,4 +1,4 @@
-name: foundation checks
+name: Alpha candidate checks
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
@@ -21,6 +21,13 @@ jobs:
           cache: false
       - run: make check
       - run: make smoke test-race coverage
+      - run: |
+          make build VERSION=v0.1.0-rc.1
+          cp bin/gatewaycore /tmp/gatewaycore-first
+          make clean
+          make build VERSION=v0.1.0-rc.1
+          cmp /tmp/gatewaycore-first bin/gatewaycore
+      - run: unshare -Urn python3 scripts/isolated_alpha.py
       - run: go test ./internal/config -run '^$' -fuzz FuzzParse -fuzztime 5s -parallel 2
       - run: go test ./internal/api -run '^$' -fuzz FuzzChat -fuzztime 5s -parallel 2
       - run: go test ./internal/access -run '^$' -fuzz FuzzAuthorization -fuzztime 5s -parallel 2

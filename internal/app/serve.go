@@ -38,7 +38,11 @@ func Serve(ctx context.Context, c config.Config, logOutput io.Writer) (int, stri
 	if err != nil {
 		return 2, "configuration: invalid_logging"
 	}
+	loggerClosed := false
 	defer func() {
+		if loggerClosed {
+			return
+		}
 		// Startup failures reach this path without any operator records.
 		flush, cancel := context.WithTimeout(context.Background(), 25*time.Millisecond)
 		defer cancel()
@@ -92,6 +96,7 @@ func Serve(ctx context.Context, c config.Config, logOutput io.Writer) (int, stri
 	_ = public.Close()
 	_ = management.Close()
 	_ = closeLogger(deadline)
+	loggerClosed = true
 	if !healthyExit {
 		return 1, "runtime: server_or_shutdown_failed"
 	}

@@ -1,15 +1,15 @@
 requirement_id,target_version,status,implementation_paths,test_ids,verification_result,limitations,planned_verification
-FR-01,0.1,PARTIAL,internal/api;internal/domain;internal/provider;internal/execution,TestStreamingIncrementalWire;TestStreamingCommitOutcomes,PASS,Local non-streaming and streaming text profiles verified; broader Alpha acceptance pending.,"TST-01,26"
+FR-01,0.1,IMPLEMENTED,internal/api;internal/domain;internal/provider;internal/execution,Check and isolated_alpha.py,PASS,Counted strict text API and streaming executable evidence.,"TST-01,26"
 FR-02,0.1,IMPLEMENTED,internal/domain,TestCanonicalInvariants;TestUsageAndFinish;TestUsageDimensions;TestImmutablePlan,PASS,Alpha text canonical contracts verified; future operation profiles remain separate,Contract review + TST-03
 FR-03,0.1,IMPLEMENTED,internal/provider;internal/execution;internal/telemetry,TestOpenAIStreamingTLSWire;TestStreamingIncrementalWire;TestNoReplayOnReusedConnection,PASS,Alpha Execute and OpenStream each dispatch one counted attempt with typed outcome metadata.,"TST-03,28"
-FR-04,0.1,PARTIAL,internal/provider;internal/execution;internal/app,TestWireResponses;TestExecutionWire;TestOpenAIHTTPSFixture;TestOpenAIStreamingTLSWire;TestStreamingIncrementalWire,PASS,All three local wire profiles exercised. Live provider verification NOT_RUN.,"TST-01,02,03,20"
+FR-04,0.1,PARTIAL,internal/provider;internal/execution;scripts/e2e_alpha.py,TestExecutionWire;TestOpenAIStreamingTLSWire;isolated_alpha.py,PASS,Three local executable wire profiles passed. Real provider compatibility NOT_RUN.,"TST-01,02,03,20"
 FR-05,0.1,IMPLEMENTED,internal/api;internal/planner;internal/access,TestDiscoveryAndSurface;TestDiscoveryUsesPlanPermissions,PASS,Authorized alias discovery implemented; no live provider availability claim,TST-13
 FR-06,0.1,IMPLEMENTED,internal/catalog;internal/planner;internal/execution,TestReliabilityFallbackCounted;TestReliabilityStaticRetryAndBudget,PASS,Alpha static and priority; filtered plan and bounded authorized fallback.,TST-06
 FR-07,0.1,IMPLEMENTED,internal/provider;internal/api;internal/execution,TestIncrementalFraming;TestStreamingIncrementalWire;TestStreamingCommitOutcomes;FuzzSSEFraming;FuzzNDJSONFraming,PASS,"Local text SSE with a checked terminal, no DONE on truncation or interrupted delivery.","TST-02,31,32"
 FR-08,0.1,IMPLEMENTED,internal/execution;internal/api,TestAtomicRateBoundary;TestAdmissionBoundedQueueAndCancellation;TestF4AdmissionOnPublicAndManagementWire,PASS,"Local per-key token bucket, logical and deployment bulkheads; restart resets memory.",TST-08
-FR-09,0.1,PARTIAL,internal/access;internal/api;internal/execution,TestRejectedInputNeverDispatches;TestF4AdmissionOnPublicAndManagementWire,PASS,Authenticated readiness available; F5 serving CLI and key bootstrap cross-checks remain.,CLI E2E
-FR-10,0.1,PARTIAL,internal/telemetry;internal/api;internal/execution,TestExecutionWire;TestF4AdmissionOnPublicAndManagementWire,PASS,"Metadata-only logical, attempt and stream events. Metrics exporter pending F5.","TST-18,25"
-FR-11,0.1,PARTIAL,internal/api,TestDiscoveryAndSurface,PASS,"Liveness implemented; readiness intentionally false, runtime/store/drain readiness pending","TST-15,17"
+FR-09,0.1,IMPLEMENTED,internal/cli;internal/app;internal/config;scripts/e2e_alpha.py,TestCommands;TestExclusiveClientKeyFile;isolated_alpha.py,PASS,Strict offline validation and runtime listener/credentials checks.,CLI E2E
+FR-10,0.1,IMPLEMENTED,internal/telemetry;internal/api;internal/execution;scripts/e2e_alpha.py,TestMetricsBoundedAndAsyncLogFailure;TestMetricsKnownUsageOnly;isolated_alpha.py,PASS,Bounded text metrics and safe structured request/stream/attempt logging.,"TST-18,25"
+FR-11,0.1,IMPLEMENTED,internal/app;internal/api;scripts/e2e_alpha.py,TestRuntimeDrainCancelsAndRejects;isolated_alpha.py,PASS,"Readiness and health verified on separate listeners, without inference.","TST-15,17"
 FR-12,0.2,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,TST-19
 FR-13,0.2,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,"TST-19,32"
 FR-14,0.2,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,"TST-03,20"
@@ -30,32 +30,32 @@ FR-28,0.5,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stag
 FR-29,0.5,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,TST-16 + restore rehearsal
 FR-30,0.5,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,Routing simulation + B2
 NFR-01,0.1,IMPLEMENTED,go.mod;docs/dependencies.md,dependency/provenance-review,PASS,Current F1 source has only standard-library dependencies; future additions need review,Dependency + provenance review
-NFR-02,0.1,PARTIAL,scripts/offline_test.py;internal/api;internal/execution;internal/provider,offline;TestExecutionWire;TestOpenAIHTTPSFixture,PASS,Local F2 tests pass with loopback only. Final Alpha verification and remote CI pending.,CI network-denied run
-NFR-03,0.1,PARTIAL,docs/schemas;internal/api;internal/provider,TestExecutionWire;TestExecutionRejectsUnsafeUpstreamResult;TestWireRequests,PASS,Non-streaming gc-chat-1 contract. Streaming and final Alpha compatibility remain.,Contract E2E
-NFR-04,0.1,PARTIAL,internal/app;cmd/gatewaycore,check;smoke,PASS,Standalone offline executable and embedded handlers; serve/deployment not implemented,Fresh local smoke
-NFR-05,0.1,PARTIAL,internal/api;internal/execution;docs/testing.md,bundle restore;sha256sum;reproducible build,PASS,"F2 handoff contains toolchain pin, preserved notices, source/bundle/report checksums and a clean-restore build. Release packaging pending.",Artifact review
+NFR-02,0.1,IMPLEMENTED,scripts/offline_test.py;scripts/isolated_alpha.py,unshare -Urn python3 scripts/isolated_alpha.py,PASS,Local loopback suite passed. Remote CI tracked separately.,CI network-denied run
+NFR-03,0.1,IMPLEMENTED,docs/api.md;internal/api;scripts/e2e_alpha.py,TestDiscoveryAndSurface;isolated_alpha.py,PASS,Versioned gc-chat-1 surface and safe unsupported endpoint.,Contract E2E
+NFR-04,0.1,IMPLEMENTED,cmd/gatewaycore;internal/app;docs/operations.md,isolated_alpha.py,PASS,Standalone Linux amd64 CLI and no required external state.,Fresh local smoke
+NFR-05,0.1,PARTIAL,go.mod;Dockerfile;docs/operations.md,Clean restore and binary comparison,PASS,Source and Linux amd64 reproducibility verified. Container and other platform pending.,Artifact review
 NFR-06,1.0,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,Release acceptance trace
-SEC-01,0.1,PARTIAL,internal/access,TestBearerAuthentication;TestPoliciesFailClosed;FuzzAuthorization,PASS,HMAC and strict canonical key verification; key-generation/rotation operator workflow pending,TST-18 + crypto review
-SEC-02,0.1,PARTIAL,internal/access;internal/planner;internal/api;internal/execution,TestRejectedInputNeverDispatches;TestExecutionWire;TestAttemptFailures,PASS,Permission checks precede dispatch and executor uses the frozen authorized plan. Future fallback and state isolation remain.,"TST-06,13"
-SEC-03,0.1,PARTIAL,internal/api;internal/telemetry;internal/execution,TestExecutionWire;TestExecutionRejectsUnsafeUpstreamResult;TestAttemptFailures,PASS,"No credential, provider error body or content in request/attempt events. Later telemetry surfaces pending.",TST-18
+SEC-01,0.1,IMPLEMENTED,internal/access;internal/cli,TestExclusiveClientKeyFile;TestCommands;FuzzAuthorization,PASS,"Generated client key, HMAC verification and exclusive secret file.",TST-18 + crypto review
+SEC-02,0.1,IMPLEMENTED,internal/access;internal/planner;internal/execution,TestReliabilityFallbackCounted;isolated_alpha.py,PASS,Cross-tenant and forbidden fallback checks.,"TST-06,13"
+SEC-03,0.1,IMPLEMENTED,internal/api;internal/execution;internal/telemetry,TestMetricsBoundedAndAsyncLogFailure;isolated_alpha.py;Gitleaks,PASS,"Safe diagnostics, typed metric labels and logger isolation.",TST-18
 SEC-04,0.1,IMPLEMENTED,internal/config;internal/execution;internal/api,TestDialPolicy;TestOpenAIHTTPSFixture;TestAttemptFailures;TestRejectedInputNeverDispatches;FuzzEgress,PASS,"F2 checks literal/resolved IPs, DNS mixed answers, TLS and redirect rejection. Local exception is exact loopback only.",TST-23
-SEC-05,0.1,PARTIAL,internal/api;internal/provider;internal/execution,TestStreamingSlowClientBounds;TestStreamFrameRejection;FuzzSSEFraming,PASS,Bounded ingress and stream frames with demand-driven reads. Later input profiles require new checks.,"TST-26,32"
-SEC-06,0.1,PARTIAL,go.mod;docs/dependencies.md;docs/notices;docs/f2-verification.json,go mod verify;govulncheck;gitleaks;git fsck,PASS,F2 local scans and dependency verification. Remote CI and release supply-chain acceptance pending.,CI+artifact audit
+SEC-05,0.1,IMPLEMENTED,internal/api;internal/provider;internal/execution,TestStreamFrameRejection;TestStreamingSlowClientBounds;TestChatValidation,PASS,"Alpha body, header and stream bounds.","TST-26,32"
+SEC-06,0.1,IMPLEMENTED,go.mod;docs/notices;.github/workflows/check.yml,go mod verify;govulncheck;gitleaks;SBOM,PASS,Local scans and provenance completed. Remote CI NOT_RUN.,CI+artifact audit
 SEC-07,0.3,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,"TST-13,29"
-SEC-08,0.1,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,Container smoke/security review
+SEC-08,0.1,PARTIAL,Dockerfile;compose.example.yml;internal/execution;internal/cli,TestExclusiveClientKeyFile;container smoke,BLOCKED,Non-root scratch and protected secret files. Docker runtime unavailable.,Container smoke/security review
 SEC-09,1.0,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,Threat model review
 REL-01,0.1,IMPLEMENTED,internal/execution;internal/domain,TestReliabilityFallbackCounted;TestReliabilityStaticRetryAndBudget;TestReplayPolicyAndBackoff;TestNoReplayOnReusedConnection,PASS,"Shared Alpha budget, no unknown replay, bounded jitter and cancellation.","TST-04,05,06,28"
 REL-02,0.1,IMPLEMENTED,internal/api;internal/execution,TestNoRetryWhenBackoffDoesNotFit;TestAdmissionBoundedQueueAndCancellation;TestStreamingClientCancellation;TestStreamingOverallDeadline,PASS,Inherited deadline bounds logical work and individual attempts. Local cancellation reaches transport.,"TST-10,12"
 REL-03,0.1,IMPLEMENTED,internal/api;internal/execution,TestStreamingCommitOutcomes;TestStreamingClientCancellation;TestReliabilityFallbackCounted,PASS,"Runner transfers stream ownership once, no later attempts and no success on truncation.","TST-11,20,31"
 REL-04,0.1,PARTIAL,internal/api;internal/execution;internal/provider,TestStreamingSlowClientBounds;TestAdmissionBoundedQueueAndCancellation;TestAtomicRateBoundary,PASS,"Local queue, byte and active limits verified. Reference hardware benchmark B4 pending.","TST-08,10,32 + B4"
-REL-05,0.1,PARTIAL,internal/execution;internal/app;internal/api,TestRuntimeDrainCancelsAndRejects;TestF4AdmissionOnPublicAndManagementWire,PASS,Embedding shutdown hook drains and cancels. Executable signal and exit acceptance pending F5.,TST-17
+REL-05,0.1,IMPLEMENTED,cmd/gatewaycore;internal/app;internal/execution;scripts/e2e_alpha.py,TestF4ForcedDrainClosesActiveHTTPStream;isolated_alpha.py,PASS,Process SIGTERM/SIGINT and bounded network drain verified.,TST-17
 REL-06,0.2,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,"TST-04,06 + B7"
 REL-07,0.3,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,TST-16
 REL-08,0.3,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,"TST-16,21"
 REL-09,0.3,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,TST-15
-REL-10,0.1,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,Exporter fault integration
-PERF-01,0.1,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,See specification.md and stage acceptance
-PERF-02,0.1,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,B1..B7 manifest review
+REL-10,0.1,IMPLEMENTED,internal/telemetry;internal/app,TestMetricsBoundedAndAsyncLogFailure,PASS,"Nonblocking bounded log queue under stalled sink, drop accounting.",Exporter fault integration
+PERF-01,0.1,PARTIAL,scripts/benchmark_alpha.py;docs/laptop-acceptance.md,Reduced B1/B4; laptop B1 C32,BLOCKED,Remote sample exists. Reference resource gate BLOCKED.,See specification.md and stage acceptance
+PERF-02,0.1,PARTIAL,scripts/benchmark_alpha.py;docs/laptop-acceptance.md,Reduced B1/B4/B6/B7,NOT_RUN,Raw paired evidence from remote reduced runs. Full duration/repetitions pending.,B1..B7 manifest review
 PERF-03,0.5,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,B8/TST-10
-PERF-04,0.1,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,B1 reference laptop
-PERF-05,0.1,NOT_IMPLEMENTED,,,NOT_RUN,Target functionality belongs to a later stage,TST-25
+PERF-04,0.1,PARTIAL,scripts/check_benchmark.py;docs/laptop-acceptance.md,B1 C8 on reference laptop,BLOCKED,"Reduced remote measurements available, reference gate BLOCKED.",B1 reference laptop
+PERF-05,0.1,IMPLEMENTED,internal/telemetry;internal/api,TestMetricsBoundedAndAsyncLogFailure;isolated_alpha.py,PASS,Fixed bounded label domains and no client-supplied metric labels.,TST-25

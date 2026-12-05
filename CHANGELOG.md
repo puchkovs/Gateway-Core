@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased — F4
+## v0.1.0-rc.1 — candidate
+
+Production application composition with public and management listeners,
+runtime credential checks, authenticated Prometheus metrics, bounded log
+delivery, signal-driven drain and operator key creation. Linux amd64 packaging
+and counted process-level Alpha acceptance. External acceptance remains pending.
+
+## F4 development milestone
 
 Static and priority routing over immutable authorized plans, shared safe retry
 and fallback budget, bounded logical and deployment admission, per-key RPM and

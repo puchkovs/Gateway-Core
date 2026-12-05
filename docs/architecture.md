@@ -1,10 +1,9 @@
 # Architecture and stage boundaries
 
 Gateway Core is a modular monolith using the Go standard library. The executable
-assembles offline operator commands in cmd/gatewaycore. The HTTP application is
+assembles operator commands and signal-driven serving in cmd/gatewaycore. The HTTP application is
 assembled by internal/app.BuildExecution, which constructs one config snapshot
-and shares it between the planner and executor. Hosting the composed handlers
-through an operator serve command is an Alpha completion task.
+and shares it between the planner and executor. Serve binds both listeners before opening traffic.
 
 | Package | Responsibility |
 |---|---|
@@ -26,4 +25,4 @@ classification. Secrets stay outside config snapshots, domain and telemetry.
 No SQL, external SDK or dynamic plugin dependency is present.
 
 F3 adds bounded stream framing in provider, upstream body ownership in execution
-and downstream commit and terminal ownership in api. F4 adds [bounded admission, retry and fallback](reliability.md). F5 closes Alpha acceptance.
+and downstream commit and terminal ownership in api. F4 adds [bounded admission, retry and fallback](reliability.md). F5 adds process lifecycle, metric export and candidate packaging.

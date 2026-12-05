@@ -63,8 +63,7 @@ with deployments reports ready until drain. Neither readiness nor process
 liveness invokes a provider. Runtime.Shutdown stops admission and retries,
 drains active contexts for the configured interval, cancels remaining requests,
 and waits a bounded cleanup interval before closing idle transport pools.
-Signal wiring and the serving command belong to the embedding host and the
-Alpha operating stage.
+The serve command wires SIGTERM and SIGINT to the runtime drain and listener close.
 
 Replay and fallback do not alter tenant, capabilities or model alias. A
 nonempty POST without an idempotency key or GetBody prevents HTTP/1.1 transport
@@ -74,5 +73,5 @@ bounded attempt ordinals, active count, duration and typed failure categories.
 No arbitrary labels, credential values or inference content are logged.
 
 Circuit breaking, health-aware routing and provider retry credits belong to
-v0.2. The metrics exporter and operating acceptance belong to F5. No state is
+v0.2. The management metrics endpoint exports the Alpha counters and timings. No state is
 distributed or durable.

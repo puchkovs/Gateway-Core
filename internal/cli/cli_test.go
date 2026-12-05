@@ -61,3 +61,34 @@ func TestCommands(t *testing.T) {
 		})
 	}
 }
+
+func TestExclusiveClientKeyFile(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "client.key")
+	var output, diagnostic bytes.Buffer
+	env := func(name string) string {
+		if name == "GC_KEY_PEPPER" {
+			return strings.Repeat("x", 32)
+		}
+		return ""
+	}
+	args := []string{"keys", "create", "--tenant", "local", "--output-secret-file", path}
+	if code := Run(args, env, &output, &diagnostic); code != 0 {
+		t.Fatal(code, diagnostic.String())
+	}
+	private, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	info, err := os.Stat(path)
+	if err != nil || info.Mode().Perm() != 0600 || !strings.HasPrefix(string(private), "gc_live_") ||
+		strings.Contains(output.String(), "gc_live_") {
+		t.Fatal("credential permissions or visibility")
+	}
+	if code := Run(args, env, &output, &diagnostic); code != 3 {
+		t.Fatal("exclusive create failed", code)
+	}
+	same, err := os.ReadFile(path)
+	if err != nil || !bytes.Equal(same, private) {
+		t.Fatal("existing credential changed")
+	}
+}

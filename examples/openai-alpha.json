@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "providers": [{"id":"openai","adapter":"openai","base_url":"https://api.openai.com","credential":{"env":"GC_PROVIDER_TOKEN"}}],
+  "deployments": [{"id":"openai-text","provider":"openai","model":"APPROVED_MODEL","openai_output_cap_field":"max_completion_tokens","capabilities":["chat","text","stream"],"output_cap_max":128}],
+  "aliases": [{"id":"chat-local","revision":1,"strategy":"static","targets":[{"deployment":"openai-text","priority":0}]}]
+}

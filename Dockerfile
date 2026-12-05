@@ -15,6 +15,7 @@ RUN test "$(go env GOVERSION)" = go1.27.4 && go mod verify && \
 FROM scratch
 COPY --from=build /out/gatewaycore /gatewaycore
 COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+COPY --from=build /usr/share/doc/ca-certificates/copyright /licenses/ca-certificates
 COPY LICENSE /licenses/Gateway-Core-MIT
 COPY docs/notices /licenses/go
 USER 65532:65532

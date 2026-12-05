@@ -1,7 +1,7 @@
-# F4 HTTP surface
+# Alpha HTTP surface
 
 The runtime handlers are composed by internal/app.BuildExecution. Foundation.Server
-provides HTTP server configuration for an embedding host. The CLI remains offline.
+provides HTTP server configuration; serve owns the operating listeners.
 
 | Listener | Route/method | Implemented behavior |
 |---|---|---|
@@ -10,7 +10,7 @@ provides HTTP server configuration for an embedding host. The CLI remains offlin
 | Public | POST /v1/chat/completions | Auth, strict gc-chat-1, permissions/capabilities, bounded attempt budget and canonical completion |
 | Public | POST /v1/responses | Authenticated501 unsupported_endpoint |
 | Management | GET /readyz | Authenticated200 while a composed runtime is ready, otherwise 503 |
-| Management | GET /metrics | Authenticated501; metrics implementation pending |
+| Management | GET /metrics | Authenticated Prometheus text-format export |
 
 Unknown paths404, wrong methods405 with Allow. No automatic slash redirects or
 implicit HEAD support. Other-listener endpoints are unknown. Authentication is

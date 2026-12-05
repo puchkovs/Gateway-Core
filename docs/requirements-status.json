@@ -2,11 +2,11 @@
   {
     "requirement_id": "FR-01",
     "target_version": "0.1",
-    "status": "PARTIAL",
+    "status": "IMPLEMENTED",
     "implementation_paths": "internal/api;internal/domain;internal/provider;internal/execution",
-    "test_ids": "TestStreamingIncrementalWire;TestStreamingCommitOutcomes",
+    "test_ids": "Check and isolated_alpha.py",
     "verification_result": "PASS",
-    "limitations": "Local non-streaming and streaming text profiles verified; broader Alpha acceptance pending.",
+    "limitations": "Counted strict text API and streaming executable evidence.",
     "planned_verification": "TST-01,26"
   },
   {
@@ -33,10 +33,10 @@
     "requirement_id": "FR-04",
     "target_version": "0.1",
     "status": "PARTIAL",
-    "implementation_paths": "internal/provider;internal/execution;internal/app",
-    "test_ids": "TestWireResponses;TestExecutionWire;TestOpenAIHTTPSFixture;TestOpenAIStreamingTLSWire;TestStreamingIncrementalWire",
+    "implementation_paths": "internal/provider;internal/execution;scripts/e2e_alpha.py",
+    "test_ids": "TestExecutionWire;TestOpenAIStreamingTLSWire;isolated_alpha.py",
     "verification_result": "PASS",
-    "limitations": "All three local wire profiles exercised. Live provider verification NOT_RUN.",
+    "limitations": "Three local executable wire profiles passed. Real provider compatibility NOT_RUN.",
     "planned_verification": "TST-01,02,03,20"
   },
   {
@@ -82,31 +82,31 @@
   {
     "requirement_id": "FR-09",
     "target_version": "0.1",
-    "status": "PARTIAL",
-    "implementation_paths": "internal/access;internal/api;internal/execution",
-    "test_ids": "TestRejectedInputNeverDispatches;TestF4AdmissionOnPublicAndManagementWire",
+    "status": "IMPLEMENTED",
+    "implementation_paths": "internal/cli;internal/app;internal/config;scripts/e2e_alpha.py",
+    "test_ids": "TestCommands;TestExclusiveClientKeyFile;isolated_alpha.py",
     "verification_result": "PASS",
-    "limitations": "Authenticated readiness available; F5 serving CLI and key bootstrap cross-checks remain.",
+    "limitations": "Strict offline validation and runtime listener/credentials checks.",
     "planned_verification": "CLI E2E"
   },
   {
     "requirement_id": "FR-10",
     "target_version": "0.1",
-    "status": "PARTIAL",
-    "implementation_paths": "internal/telemetry;internal/api;internal/execution",
-    "test_ids": "TestExecutionWire;TestF4AdmissionOnPublicAndManagementWire",
+    "status": "IMPLEMENTED",
+    "implementation_paths": "internal/telemetry;internal/api;internal/execution;scripts/e2e_alpha.py",
+    "test_ids": "TestMetricsBoundedAndAsyncLogFailure;TestMetricsKnownUsageOnly;isolated_alpha.py",
     "verification_result": "PASS",
-    "limitations": "Metadata-only logical, attempt and stream events. Metrics exporter pending F5.",
+    "limitations": "Bounded text metrics and safe structured request/stream/attempt logging.",
     "planned_verification": "TST-18,25"
   },
   {
     "requirement_id": "FR-11",
     "target_version": "0.1",
-    "status": "PARTIAL",
-    "implementation_paths": "internal/api",
-    "test_ids": "TestDiscoveryAndSurface",
+    "status": "IMPLEMENTED",
+    "implementation_paths": "internal/app;internal/api;scripts/e2e_alpha.py",
+    "test_ids": "TestRuntimeDrainCancelsAndRejects;isolated_alpha.py",
     "verification_result": "PASS",
-    "limitations": "Liveness implemented; readiness intentionally false, runtime/store/drain readiness pending",
+    "limitations": "Readiness and health verified on separate listeners, without inference.",
     "planned_verification": "TST-15,17"
   },
   {
@@ -312,41 +312,41 @@
   {
     "requirement_id": "NFR-02",
     "target_version": "0.1",
-    "status": "PARTIAL",
-    "implementation_paths": "scripts/offline_test.py;internal/api;internal/execution;internal/provider",
-    "test_ids": "offline;TestExecutionWire;TestOpenAIHTTPSFixture",
+    "status": "IMPLEMENTED",
+    "implementation_paths": "scripts/offline_test.py;scripts/isolated_alpha.py",
+    "test_ids": "unshare -Urn python3 scripts/isolated_alpha.py",
     "verification_result": "PASS",
-    "limitations": "Local F2 tests pass with loopback only. Final Alpha verification and remote CI pending.",
+    "limitations": "Local loopback suite passed. Remote CI tracked separately.",
     "planned_verification": "CI network-denied run"
   },
   {
     "requirement_id": "NFR-03",
     "target_version": "0.1",
-    "status": "PARTIAL",
-    "implementation_paths": "docs/schemas;internal/api;internal/provider",
-    "test_ids": "TestExecutionWire;TestExecutionRejectsUnsafeUpstreamResult;TestWireRequests",
+    "status": "IMPLEMENTED",
+    "implementation_paths": "docs/api.md;internal/api;scripts/e2e_alpha.py",
+    "test_ids": "TestDiscoveryAndSurface;isolated_alpha.py",
     "verification_result": "PASS",
-    "limitations": "Non-streaming gc-chat-1 contract. Streaming and final Alpha compatibility remain.",
+    "limitations": "Versioned gc-chat-1 surface and safe unsupported endpoint.",
     "planned_verification": "Contract E2E"
   },
   {
     "requirement_id": "NFR-04",
     "target_version": "0.1",
-    "status": "PARTIAL",
-    "implementation_paths": "internal/app;cmd/gatewaycore",
-    "test_ids": "check;smoke",
+    "status": "IMPLEMENTED",
+    "implementation_paths": "cmd/gatewaycore;internal/app;docs/operations.md",
+    "test_ids": "isolated_alpha.py",
     "verification_result": "PASS",
-    "limitations": "Standalone offline executable and embedded handlers; serve/deployment not implemented",
+    "limitations": "Standalone Linux amd64 CLI and no required external state.",
     "planned_verification": "Fresh local smoke"
   },
   {
     "requirement_id": "NFR-05",
     "target_version": "0.1",
     "status": "PARTIAL",
-    "implementation_paths": "internal/api;internal/execution;docs/testing.md",
-    "test_ids": "bundle restore;sha256sum;reproducible build",
+    "implementation_paths": "go.mod;Dockerfile;docs/operations.md",
+    "test_ids": "Clean restore and binary comparison",
     "verification_result": "PASS",
-    "limitations": "F2 handoff contains toolchain pin, preserved notices, source/bundle/report checksums and a clean-restore build. Release packaging pending.",
+    "limitations": "Source and Linux amd64 reproducibility verified. Container and other platform pending.",
     "planned_verification": "Artifact review"
   },
   {
@@ -362,31 +362,31 @@
   {
     "requirement_id": "SEC-01",
     "target_version": "0.1",
-    "status": "PARTIAL",
-    "implementation_paths": "internal/access",
-    "test_ids": "TestBearerAuthentication;TestPoliciesFailClosed;FuzzAuthorization",
+    "status": "IMPLEMENTED",
+    "implementation_paths": "internal/access;internal/cli",
+    "test_ids": "TestExclusiveClientKeyFile;TestCommands;FuzzAuthorization",
     "verification_result": "PASS",
-    "limitations": "HMAC and strict canonical key verification; key-generation/rotation operator workflow pending",
+    "limitations": "Generated client key, HMAC verification and exclusive secret file.",
     "planned_verification": "TST-18 + crypto review"
   },
   {
     "requirement_id": "SEC-02",
     "target_version": "0.1",
-    "status": "PARTIAL",
-    "implementation_paths": "internal/access;internal/planner;internal/api;internal/execution",
-    "test_ids": "TestRejectedInputNeverDispatches;TestExecutionWire;TestAttemptFailures",
+    "status": "IMPLEMENTED",
+    "implementation_paths": "internal/access;internal/planner;internal/execution",
+    "test_ids": "TestReliabilityFallbackCounted;isolated_alpha.py",
     "verification_result": "PASS",
-    "limitations": "Permission checks precede dispatch and executor uses the frozen authorized plan. Future fallback and state isolation remain.",
+    "limitations": "Cross-tenant and forbidden fallback checks.",
     "planned_verification": "TST-06,13"
   },
   {
     "requirement_id": "SEC-03",
     "target_version": "0.1",
-    "status": "PARTIAL",
-    "implementation_paths": "internal/api;internal/telemetry;internal/execution",
-    "test_ids": "TestExecutionWire;TestExecutionRejectsUnsafeUpstreamResult;TestAttemptFailures",
+    "status": "IMPLEMENTED",
+    "implementation_paths": "internal/api;internal/execution;internal/telemetry",
+    "test_ids": "TestMetricsBoundedAndAsyncLogFailure;isolated_alpha.py;Gitleaks",
     "verification_result": "PASS",
-    "limitations": "No credential, provider error body or content in request/attempt events. Later telemetry surfaces pending.",
+    "limitations": "Safe diagnostics, typed metric labels and logger isolation.",
     "planned_verification": "TST-18"
   },
   {
@@ -402,21 +402,21 @@
   {
     "requirement_id": "SEC-05",
     "target_version": "0.1",
-    "status": "PARTIAL",
+    "status": "IMPLEMENTED",
     "implementation_paths": "internal/api;internal/provider;internal/execution",
-    "test_ids": "TestStreamingSlowClientBounds;TestStreamFrameRejection;FuzzSSEFraming",
+    "test_ids": "TestStreamFrameRejection;TestStreamingSlowClientBounds;TestChatValidation",
     "verification_result": "PASS",
-    "limitations": "Bounded ingress and stream frames with demand-driven reads. Later input profiles require new checks.",
+    "limitations": "Alpha body, header and stream bounds.",
     "planned_verification": "TST-26,32"
   },
   {
     "requirement_id": "SEC-06",
     "target_version": "0.1",
-    "status": "PARTIAL",
-    "implementation_paths": "go.mod;docs/dependencies.md;docs/notices;docs/f2-verification.json",
-    "test_ids": "go mod verify;govulncheck;gitleaks;git fsck",
+    "status": "IMPLEMENTED",
+    "implementation_paths": "go.mod;docs/notices;.github/workflows/check.yml",
+    "test_ids": "go mod verify;govulncheck;gitleaks;SBOM",
     "verification_result": "PASS",
-    "limitations": "F2 local scans and dependency verification. Remote CI and release supply-chain acceptance pending.",
+    "limitations": "Local scans and provenance completed. Remote CI NOT_RUN.",
     "planned_verification": "CI+artifact audit"
   },
   {
@@ -432,11 +432,11 @@
   {
     "requirement_id": "SEC-08",
     "target_version": "0.1",
-    "status": "NOT_IMPLEMENTED",
-    "implementation_paths": "",
-    "test_ids": "",
-    "verification_result": "NOT_RUN",
-    "limitations": "Target functionality belongs to a later stage",
+    "status": "PARTIAL",
+    "implementation_paths": "Dockerfile;compose.example.yml;internal/execution;internal/cli",
+    "test_ids": "TestExclusiveClientKeyFile;container smoke",
+    "verification_result": "BLOCKED",
+    "limitations": "Non-root scratch and protected secret files. Docker runtime unavailable.",
     "planned_verification": "Container smoke/security review"
   },
   {
@@ -492,11 +492,11 @@
   {
     "requirement_id": "REL-05",
     "target_version": "0.1",
-    "status": "PARTIAL",
-    "implementation_paths": "internal/execution;internal/app;internal/api",
-    "test_ids": "TestRuntimeDrainCancelsAndRejects;TestF4AdmissionOnPublicAndManagementWire",
+    "status": "IMPLEMENTED",
+    "implementation_paths": "cmd/gatewaycore;internal/app;internal/execution;scripts/e2e_alpha.py",
+    "test_ids": "TestF4ForcedDrainClosesActiveHTTPStream;isolated_alpha.py",
     "verification_result": "PASS",
-    "limitations": "Embedding shutdown hook drains and cancels. Executable signal and exit acceptance pending F5.",
+    "limitations": "Process SIGTERM/SIGINT and bounded network drain verified.",
     "planned_verification": "TST-17"
   },
   {
@@ -542,31 +542,31 @@
   {
     "requirement_id": "REL-10",
     "target_version": "0.1",
-    "status": "NOT_IMPLEMENTED",
-    "implementation_paths": "",
-    "test_ids": "",
-    "verification_result": "NOT_RUN",
-    "limitations": "Target functionality belongs to a later stage",
+    "status": "IMPLEMENTED",
+    "implementation_paths": "internal/telemetry;internal/app",
+    "test_ids": "TestMetricsBoundedAndAsyncLogFailure",
+    "verification_result": "PASS",
+    "limitations": "Nonblocking bounded log queue under stalled sink, drop accounting.",
     "planned_verification": "Exporter fault integration"
   },
   {
     "requirement_id": "PERF-01",
     "target_version": "0.1",
-    "status": "NOT_IMPLEMENTED",
-    "implementation_paths": "",
-    "test_ids": "",
-    "verification_result": "NOT_RUN",
-    "limitations": "Target functionality belongs to a later stage",
+    "status": "PARTIAL",
+    "implementation_paths": "scripts/benchmark_alpha.py;docs/laptop-acceptance.md",
+    "test_ids": "Reduced B1/B4; laptop B1 C32",
+    "verification_result": "BLOCKED",
+    "limitations": "Remote sample exists. Reference resource gate BLOCKED.",
     "planned_verification": "See specification.md and stage acceptance"
   },
   {
     "requirement_id": "PERF-02",
     "target_version": "0.1",
-    "status": "NOT_IMPLEMENTED",
-    "implementation_paths": "",
-    "test_ids": "",
+    "status": "PARTIAL",
+    "implementation_paths": "scripts/benchmark_alpha.py;docs/laptop-acceptance.md",
+    "test_ids": "Reduced B1/B4/B6/B7",
     "verification_result": "NOT_RUN",
-    "limitations": "Target functionality belongs to a later stage",
+    "limitations": "Raw paired evidence from remote reduced runs. Full duration/repetitions pending.",
     "planned_verification": "B1..B7 manifest review"
   },
   {
@@ -582,21 +582,21 @@
   {
     "requirement_id": "PERF-04",
     "target_version": "0.1",
-    "status": "NOT_IMPLEMENTED",
-    "implementation_paths": "",
-    "test_ids": "",
-    "verification_result": "NOT_RUN",
-    "limitations": "Target functionality belongs to a later stage",
+    "status": "PARTIAL",
+    "implementation_paths": "scripts/check_benchmark.py;docs/laptop-acceptance.md",
+    "test_ids": "B1 C8 on reference laptop",
+    "verification_result": "BLOCKED",
+    "limitations": "Reduced remote measurements available, reference gate BLOCKED.",
     "planned_verification": "B1 reference laptop"
   },
   {
     "requirement_id": "PERF-05",
     "target_version": "0.1",
-    "status": "NOT_IMPLEMENTED",
-    "implementation_paths": "",
-    "test_ids": "",
-    "verification_result": "NOT_RUN",
-    "limitations": "Target functionality belongs to a later stage",
+    "status": "IMPLEMENTED",
+    "implementation_paths": "internal/telemetry;internal/api",
+    "test_ids": "TestMetricsBoundedAndAsyncLogFailure;isolated_alpha.py",
+    "verification_result": "PASS",
+    "limitations": "Fixed bounded label domains and no client-supplied metric labels.",
     "planned_verification": "TST-25"
   }
 ]

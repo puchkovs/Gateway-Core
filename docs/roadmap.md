@@ -17,5 +17,5 @@ No release has been made. Durable budgets, distributed quotas, high availability
 full OpenAI compatibility and measured performance are not F0 capabilities.
 Distributed storage and new API profiles require later ADRs and independent gates.
 
-Current checkpoint: F4 bounded routing, admission and reliability.
-F5 Alpha operational acceptance is next. Circuit breaking remains v0.2.
+Current checkpoint: F5 local Alpha candidate. Reference-host and container
+acceptance remain open before the final release. Circuit breaking remains v0.2.

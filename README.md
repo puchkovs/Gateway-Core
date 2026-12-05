@@ -4,14 +4,14 @@ Gateway Core is a standalone AI gateway under development. The Go modular
 monolith separates strict API validation, HMAC bearer access, model discovery,
 safe planning, bounded request execution and provider wire normalization.
 
-Status: F4 development. Version 0.1.0 is unreleased.
+Status: v0.1.0-rc.1 candidate. The final v0.1.0 release is pending acceptance.
 
 The HTTP application composes through internal/app.BuildExecution. It supports
 authorized gc-chat-1 text completion and incremental SSE through OpenAI, Ollama and a
 counted local mock profile. Provider evidence comes from local wire fixtures.
 The composed runtime adds ordered fallback, safe retry, bounded admission and
 local per-key RPM. Management readiness reflects runtime drain state. The
-executable exposes offline operator commands. See [F4 reliability](docs/reliability.md).
+executable serves public and management HTTP listeners.
 
 Requires Go 1.27.4, Git and GNU Make; race checks additionally need a supported
 C toolchain (GCC on Linux). Python 3 is used only for the optional SBOM script.
@@ -20,9 +20,9 @@ Docker, GPU, databases, provider credentials and runtime downloads are not neede
 From a local checkout or a restored bundle:
 
 ```sh
-git clone gateway-core-f4.bundle gateway-core
+git clone gateway-core-v0.1.0-rc1.bundle gateway-core
 cd gateway-core
-make build
+make build VERSION=v0.1.0-rc.1
 bin/gatewaycore version
 bin/gatewaycore help
 bin/gatewaycore config validate --config examples/f0.json
@@ -64,3 +64,9 @@ HTTP and planning details: [HTTP API](docs/api.md), [domain](docs/domain.md),
 [access](docs/access.md), [planning/catalog](docs/planning.md), and
 [policy ADR](docs/adr/0019-f1-access-and-planning.md). The design specification
 records later target behavior; current status is in the requirement registry.
+
+
+Start with the [local quickstart](docs/operations.md). See
+[provider compatibility](docs/provider-support.md), [metrics](docs/metrics.md)
+and [reference laptop acceptance](docs/laptop-acceptance.md) for the candidate
+evidence and remaining gates.
