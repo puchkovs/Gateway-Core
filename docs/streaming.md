@@ -2,8 +2,8 @@
 
 A gc-chat-1 request with stream=true uses the same immutable plan, credential
 binding, egress policy and HTTP/1.1 pool as non-streaming execution. A deployment
-must include the stream capability. One admitted plan dispatches at most one
-upstream request. OpenAI sends stream_options.include_usage=true upstream;
+must include the stream capability. One handed-off stream has exactly one upstream body. Earlier proven pre-write
+failures may consume part of the shared F4 budget. OpenAI sends stream_options.include_usage=true upstream;
 Ollama uses native stream=true. The mock endpoint accepts SSE or NDJSON fixtures.
 
 The adapter produces a typed record with assistant role metadata, text, finish,
@@ -60,8 +60,8 @@ A disconnected client does not prove that the remote inference stopped.
 
 Counted localhost fixtures exercise fragmented frames, a verified local OpenAI
 TLS stream, native Ollama NDJSON and public SSE. Local fixture coverage does not
-establish live provider compatibility. Tool/reasoning events, retry, fallback,
-admission and durable accounting remain outside F3.
+establish live provider compatibility. Tool/reasoning events and durable accounting are outside the Alpha stream
+profile. See [reliability](reliability.md) for the pre-handoff retry boundary.
 
 ## Threat coverage
 

@@ -1,4 +1,4 @@
-# F3 HTTP surface
+# F4 HTTP surface
 
 The runtime handlers are composed by internal/app.BuildExecution. Foundation.Server
 provides HTTP server configuration for an embedding host. The CLI remains offline.
@@ -7,9 +7,9 @@ provides HTTP server configuration for an embedding host. The CLI remains offlin
 |---|---|---|
 | Public | GET /healthz | Liveness200, no auth/provider access |
 | Public | GET /v1/models | Authenticated authorized aliases only, sorted, no upstream |
-| Public | POST /v1/chat/completions | Auth, strict gc-chat-1, permissions/capabilities, single attempt and canonical completion |
+| Public | POST /v1/chat/completions | Auth, strict gc-chat-1, permissions/capabilities, bounded attempt budget and canonical completion |
 | Public | POST /v1/responses | Authenticated501 unsupported_endpoint |
-| Management | GET /readyz | Authenticated503; inference pipeline is not ready |
+| Management | GET /readyz | Authenticated200 while a composed runtime is ready, otherwise 503 |
 | Management | GET /metrics | Authenticated501; metrics implementation pending |
 
 Unknown paths404, wrong methods405 with Allow. No automatic slash redirects or
@@ -66,3 +66,8 @@ Stream responses flush assistant role/text, a semantic finish, optional usage an
 one DONE after the upstream terminal gate. Errors after the first write use a
 safe stream_interrupted SSE event when delivery is still possible. See the
 [streaming contract](streaming.md).
+
+
+Local rate admission returns 429 gateway_rate_limit and Retry-After. Queue
+saturation or wait expiration returns 429 gateway_concurrency_limit. Draining
+returns 503 gateway_overloaded. These errors preserve the public error envelope.

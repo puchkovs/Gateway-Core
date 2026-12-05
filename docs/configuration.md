@@ -83,3 +83,12 @@ The stream first_meaningful_ms, idle_ms, write_idle_ms and usage_tail_ms setting
 bound individual phases inside the inherited attempt and request deadlines.
 The pull decoder uses line_max_bytes, frame_max_bytes and buffer_max_bytes.
 It has no prefetch queue. Streaming runtime requires buffer_max_bytes >= 32.
+
+
+## F4 reliability
+
+Schema v1 and its defaults are unchanged. retries.max_attempts is the shared
+logical limit and retries.replay_policy is safe_only. The admission block governs
+logical and deployment capacity and queue bounds. limits.rpm_per_key configures
+the local token bucket. Plan and transport deadlines constrain admission,
+backoff, and all later attempts. Config validation remains offline.

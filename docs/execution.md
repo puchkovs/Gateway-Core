@@ -44,7 +44,8 @@ Attempt errors carry safe code, execution certainty, send state and stage, with
 HTTP status, bounded Retry-After and a validated request ID when available.
 Pre-dispatch failures require evidence of no connection handed to HTTP. Once a
 connection has been obtained, ambiguous write/read outcomes remain unknown.
-There is no automatic replay or second deployment. Logs contain fixed codes,
+An individual attempt never replays or selects another deployment. The logical
+runner owns [optional safe retry and fallback](reliability.md). Logs contain fixed codes,
 gateway-generated request ID, stage, status and duration, without raw provider
 error, URL, credentials or message content. Metrics and live provider checks have
 separate acceptance gates.

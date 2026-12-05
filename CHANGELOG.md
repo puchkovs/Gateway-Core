@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased — F3
+## Unreleased — F4
+
+Static and priority routing over immutable authorized plans, shared safe retry
+and fallback budget, bounded logical and deployment admission, per-key RPM and
+runtime readiness/drain. Streaming retains one terminal owner and never retries
+after handoff.
+
+## F3 development milestone
 
 Incremental OpenAI SSE and Ollama NDJSON, public gc-chat-1 SSE, bounded
 preflight/idle/write deadlines, cancellation, cumulative usage and terminal

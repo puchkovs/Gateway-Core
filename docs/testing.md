@@ -75,3 +75,12 @@ TestOpenAIStreamingTLSWire verifies the upstream TLS and wire path with local
 fixture trust. TestStreamingClientCancellation, TestStreamingSlowClientBounds
 and TestStreamingOverallDeadline check cleanup. Framing, parser, lifecycle and
 usage invariants have dedicated fuzz campaigns.
+
+
+## F4 reliability verification
+
+Counted fallback fixtures cover the public wire and the proven pre-dispatch
+network boundary. An immutable restricted plan cannot contact the reserve
+deployment. Admission tests check queue capacity, cancellation, concurrent
+rate debits, expired deadlines, double release and drain. Token bucket and
+Retry-After parser invariants run under dedicated fuzz campaigns.

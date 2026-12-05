@@ -12,18 +12,18 @@ through an operator serve command is an Alpha completion task.
 | domain | Canonical requests, plans, results, usage and typed outcomes |
 | access, catalog, planner | Authenticate, intersect scopes, freeze descriptors and plan permitted candidates |
 | api | HTTP validation, plan handoff, completion encoding and safe errors |
-| execution | Bind adapters to deployments, resolve credentials, enforce egress, execute one attempt |
+| execution | Bind adapters to deployments, resolve credentials, enforce egress, own logical requests and individual attempts |
 | provider | Static registry and typed wire encoding, framing and normalization for text chat |
 | telemetry | Fixed request and attempt events |
 | testsupport | Counted local HTTP and synthetic credential fixtures |
 
 Domain imports neither HTTP, SQL nor telemetry. API depends on the typed
 PlanConsumer function and is unaware of the adapter and endpoint on a plan.
-The executor resolves the first planned deployment against the same snapshot.
+The executor resolves the original candidate order against the same snapshot
+and acquires request and deployment permits.
 Adapters do not perform I/O. The executor owns transport, deadline and outcome
 classification. Secrets stay outside config snapshots, domain and telemetry.
 No SQL, external SDK or dynamic plugin dependency is present.
 
 F3 adds bounded stream framing in provider, upstream body ownership in execution
-and downstream commit and terminal ownership in api. F4 extends request execution with
-bounded admission, retry and fallback. F5 closes Alpha acceptance.
+and downstream commit and terminal ownership in api. F4 adds [bounded admission, retry and fallback](reliability.md). F5 closes Alpha acceptance.

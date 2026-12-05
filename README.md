@@ -2,15 +2,16 @@
 
 Gateway Core is a standalone AI gateway under development. The Go modular
 monolith separates strict API validation, HMAC bearer access, model discovery,
-safe planning, single-attempt execution and provider wire normalization.
+safe planning, bounded request execution and provider wire normalization.
 
-Status: F3 development. Version 0.1.0 is unreleased.
+Status: F4 development. Version 0.1.0 is unreleased.
 
 The HTTP application composes through internal/app.BuildExecution. It supports
 authorized gc-chat-1 text completion and incremental SSE through OpenAI, Ollama and a
 counted local mock profile. Provider evidence comes from local wire fixtures.
-The executable exposes offline operator commands. Readiness remains 503 and
-metrics remains 501 while their Alpha gates are pending.
+The composed runtime adds ordered fallback, safe retry, bounded admission and
+local per-key RPM. Management readiness reflects runtime drain state. The
+executable exposes offline operator commands. See [F4 reliability](docs/reliability.md).
 
 Requires Go 1.27.4, Git and GNU Make; race checks additionally need a supported
 C toolchain (GCC on Linux). Python 3 is used only for the optional SBOM script.
@@ -19,7 +20,7 @@ Docker, GPU, databases, provider credentials and runtime downloads are not neede
 From a local checkout or a restored bundle:
 
 ```sh
-git clone gateway-core-f3.bundle gateway-core
+git clone gateway-core-f4.bundle gateway-core
 cd gateway-core
 make build
 bin/gatewaycore version
