@@ -210,3 +210,53 @@ func TestNoRetryWhenBackoffDoesNotFit(t *testing.T) {
 		t.Fatal("deadline or cleanup invariant failed", err)
 	}
 }
+
+func TestDrainDuringBackoffPreventsNextAttempt(t *testing.T) {
+	fixture := httptest.NewServer(http.NotFoundHandler())
+	defer fixture.Close()
+	f := testsupport.IdentityFixture(t)
+	localProvider(&f.Config, fixture)
+	r, p := setupRunner(t, f.Config, f)
+	waiting := make(chan struct{})
+	proceed := make(chan struct{})
+	r.waitRetry = func(ctx context.Context, _ time.Duration) error {
+		close(waiting)
+		select {
+		case <-proceed:
+			return nil
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+	}
+	var attempts atomic.Int64
+	done := make(chan error, 1)
+	go func() {
+		_, err := r.run(context.Background(), p, func(context.Context, binding) (domain.EventStream, error) {
+			attempts.Add(1)
+			return nil, attemptError(domain.OutcomeUnknown, domain.NotDispatched, domain.NotSent, domain.StageDial, 0, nil, "")
+		})
+		done <- err
+	}()
+	select {
+	case <-waiting:
+	case <-time.After(time.Second):
+		t.Fatal("did not enter backoff")
+	}
+	// Coordinate at the same admission transition as Shutdown's first step.
+	r.admission.mu.Lock()
+	r.admission.draining = true
+	r.admission.signal()
+	r.admission.mu.Unlock()
+	close(proceed)
+	select {
+	case err := <-done:
+		if err == nil {
+			t.Fatal("draining request succeeded")
+		}
+	case <-time.After(time.Second):
+		t.Fatal("attempt loop did not exit")
+	}
+	if attempts.Load() != 1 || r.admission.activeRequests() != 0 {
+		t.Fatal("retry after drain or admission leak")
+	}
+}

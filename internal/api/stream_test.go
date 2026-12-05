@@ -321,3 +321,40 @@ func TestStreamingRefusalDoesNotExposeRawData(t *testing.T) {
 		t.Fatalf("invalid refusal: %v %s", err, body)
 	}
 }
+
+func TestF4ForcedDrainClosesActiveHTTPStream(t *testing.T) {
+	fixture := testsupport.NewStreamingFixture("text/event-stream", 200, []testsupport.StreamStep{
+		{Data: sseText}, {Wait: make(chan struct{})},
+	}, nil)
+	defer fixture.Close()
+	f := testsupport.IdentityFixture(t)
+	f.Config.Providers[0].BaseURL = fixture.Server.URL
+	f.Config.Providers[0].NetworkPolicy.AllowExact = []string{fixture.Server.Listener.Addr().String()}
+	f.Config.Shutdown = config.Shutdown{DrainMs: 25, CleanupMs: 200, TotalMs: 225}
+	runtime, err := app.BuildExecution(f.Config, f.Peppers, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	server := httptest.NewServer(runtime.PublicHandler())
+	defer server.Close()
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	res := requestStream(t, ctx, server, f.KeyA, false)
+	if res.StatusCode != 200 {
+		t.Fatal(res.StatusCode)
+	}
+	start := time.Now()
+	if err = runtime.Shutdown(ctx); err != context.DeadlineExceeded || time.Since(start) > time.Second {
+		t.Fatal("unbounded drain or missing forced cancellation", err)
+	}
+	assertError(t, send(t, runtime.ManagementHandler(), f.KeyA, "GET", "/readyz", "", nil), 503)
+	select {
+	case <-fixture.Finished:
+	case <-time.After(time.Second):
+		t.Fatal("provider stream not released")
+	}
+	body, err := io.ReadAll(res.Body)
+	if err != nil || strings.Contains(string(body), "[DONE]") || fixture.Hits.Load() != 1 {
+		t.Fatal("forced drain completed or replayed stream", err)
+	}
+}
