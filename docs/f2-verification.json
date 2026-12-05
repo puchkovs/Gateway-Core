@@ -1,0 +1,64 @@
+{
+  "verified_source_head": "fa346d4efb9b1a6a114fa50a6d85a02b6edc6f8c",
+  "base_head": "17fc33e99cf22acac93d260c2ed61229ad319d57",
+  "toolchain": "go1.27.4 linux/amd64",
+  "toolchain_archive_sha256": "7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840",
+  "cpu_affinity": "0-3",
+  "gomaxprocs": 4,
+  "go_soft_memory_limit": "7680 MiB",
+  "baseline_regression": {
+    "make check": "PASS",
+    "make test-race": "PASS",
+    "make smoke": "PASS"
+  },
+  "f2_gates": {
+    "format": "PASS",
+    "vet": "PASS",
+    "unit_and_integration": "PASS",
+    "counted_http_tls_wire": "PASS",
+    "egress_and_credentials": "PASS",
+    "race": "PASS",
+    "fuzz": "PASS",
+    "coverage": "PASS",
+    "build": "PASS",
+    "go_mod_verify": "PASS",
+    "offline_network_namespace": "PASS",
+    "vulnerability_scan": "PASS",
+    "secret_scan_tree": "PASS",
+    "secret_scan_history": "PASS",
+    "git_ancestry_and_integrity": "PASS",
+    "schema_and_requirements": "PASS",
+    "architecture": "PASS"
+  },
+  "test_pass_events": 404,
+  "test_leaf_cases": 381,
+  "test_top_level": 61,
+  "coverage_percent": 81.7,
+  "fuzz_executions": {
+    "config": 1910,
+    "api": 2324,
+    "access": 158084,
+    "provider": 66457,
+    "execution": 13242
+  },
+  "fuzz_total": 242017,
+  "fuzz_parallelism": 2,
+  "fuzz_requested_duration_seconds_each": 5,
+  "vulnerability_tool": "govulncheck v1.10.0",
+  "secret_tool": "Gitleaks v8.30.1",
+  "live_provider_verification": "NOT_RUN",
+  "remote_ci": "NOT_RUN",
+  "reference_laptop": "NOT_RUN",
+  "audit": {
+    "requirements": 60,
+    "statuses": {
+      "PARTIAL": 18,
+      "IMPLEMENTED": 4,
+      "NOT_IMPLEMENTED": 38
+    },
+    "base_commits": 23,
+    "public_schema_match": true,
+    "architecture_boundaries": "PASS",
+    "requirement_traceability": "PASS"
+  }
+}
