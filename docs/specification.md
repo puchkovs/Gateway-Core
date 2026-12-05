@@ -1,7 +1,6 @@
 # Gateway Core engineering specification
 
-Status: accepted design. This file describes the target product; F0 implemented
-behavior is listed in README and the requirement registry. It does not imply a
+Status: accepted design. This file describes the target product; Implemented behavior is listed in README and the requirement registry. It does not imply a
 released API, live provider certification or measured performance.
 
 ## Product boundary
@@ -24,7 +23,7 @@ Go 1.27.4 is the implementation baseline; dependencies require explicit adoption
 | /healthz | 0.1 | Liveness, no provider call |
 | /readyz and /metrics | 0.1 | Separate management listener |
 
-Unknown paths return 404, wrong methods 405. These routes do not exist on F0.
+Unknown paths return 404, wrong methods 405. See api.md for the implemented route behavior.
 JSON request/response/error schemas are in schemas/. gc-chat-1 requires alias
 [A-Za-z0-9._-]{1,128}, 1..256 messages and exactly one of max_tokens or
 max_completion_tokens in 1..4096. At most one system message, first only; other
@@ -182,7 +181,7 @@ old requests retain snapshot, new attempts recheck permissions/revocation.
 Default verification is offline, counted local transport plus deterministic
 fixtures; fuzz, race, fault and crash tests cover actual invariants. Live tests
 are opt-in and limited; advertised stable provider profiles need release live
-smoke. F0 is neither provider nor production acceptance. Provisional text RSS
+smoke. Local F2 wire fixtures establish offline profile behavior. Provisional text RSS
 <=512MiB at C32, overhead C8 p95<=10ms/p99<=25ms require reference-laptop evidence,
 paired five-repeat benchmarks and errors/manifest. Soak requires cleanup<=2s
 and FD/goroutine baseline+10. None of these performance claims is measured in F0.

@@ -1,12 +1,19 @@
 # Changelog
 
-## Unreleased — F1
+## Unreleased — F2
+
+Single-attempt non-streaming OpenAI, Ollama and mock wire profiles. Deployment
+credential binding, DNS/IP validation, verified TLS and bounded HTTP pooling.
+Canonical completion and usage normalization, safe execution outcomes and counted
+wire regressions.
+
+## F1 development milestone
 
 Canonical contracts, strict HTTP validation and request identity, HMAC bearer
 access and intersected tenant/principal scopes, frozen capability catalog,
 permission-filtered discovery and immutable planning. Safe error/log surfaces,
 real HTTP deadline/cancellation and negative dispatch tests. Shared JSON parser
-now rejects unpaired Unicode escapes. No provider execution or release yet.
+now rejects unpaired Unicode escapes. Provider execution was deferred to F2.
 
 ## F0 foundations (development milestone)
 

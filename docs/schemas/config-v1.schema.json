@@ -255,6 +255,9 @@
             "type": "string"
           }
         },
+        "openai_output_cap_field": {
+          "enum": ["max_tokens", "max_completion_tokens"]
+        },
         "output_cap_max": {
           "type": "integer"
         }

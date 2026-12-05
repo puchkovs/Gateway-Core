@@ -50,3 +50,18 @@ race detection. Scans are local; GitHub workflow execution remains NOT_RUN.
 Fuzz each critical boundary separately with -parallel2: internal/config FuzzParse,
 internal/api FuzzChat and internal/access FuzzAuthorization. Normal tests run all
 seed corpora offline. Run the existing namespace script for explicit egress denial.
+
+
+## F2 wire and transport checks
+
+The integrated mock and Ollama fixtures count real HTTP requests. OpenAI wire
+tests cover both configured output cap fields and a local HTTPS fixture with
+fixture-only trust roots. Tests include certificate rejection, forwarding
+boundaries, counted redirect and 429/5xx failures, malformed and oversized
+body handling, cancellation, mixed DNS answers and connection reuse without
+replay. Live provider verification is tracked separately.
+
+```sh
+go test ./internal/provider -run '^$' -fuzz '^FuzzDecode$' -fuzztime 5s -parallel 2
+go test ./internal/execution -run '^$' -fuzz '^FuzzEgress$' -fuzztime 5s -parallel 2
+```

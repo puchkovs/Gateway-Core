@@ -14,7 +14,7 @@ No compatible target yields a safe400; no permitted target yields403. A frozen
 plan captures only this original candidate set; future fallback may narrow it but
 must not expand it. The HTTP layer makes no routing selection.
 
-F1 does not dispatch, reserve, retry, fall back or manage circuit/health state.
-The PlanConsumer boundary can be exercised with a counted localhost test server;
-it is not a provider adapter or a runner. Full egress, live capability guarantees,
+The planner performs no dispatch. The F2 executor uses the first permitted
+candidate from the same immutable snapshot and returns a canonical result through
+PlanConsumer. Plan replay bounds are retained as policy metadata. Full fallback,
 revocation between future attempts and pricing certification remain later gates.

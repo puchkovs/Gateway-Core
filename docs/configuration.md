@@ -1,4 +1,4 @@
-# Configuration contract (F1, retaining the F0 profile)
+# Configuration contract (F2, retaining the F0/F1 profiles)
 
 CONFIGURATION.md in the approved design defines numeric defaults; REQUIREMENTS.md
 defines feature requirements. All normative numeric defaults are preserved in
@@ -28,7 +28,7 @@ The validator never queries DNS, contacts providers, opens secrets or binds port
 Validation checks unique IDs, dangling references, key alias references, scalar/resource
 bounds and timeout/stream/admission/shutdown consistency. Alias targets reference
 deployments only, so alias cycles cannot be represented. Declared capability compatibility and permissions are checked in F1; live profile
-certification, pricing and safe endpoint resolution remain pending.
+certification and pricing remain pending. F2 resolves and validates endpoints at the transport boundary.
 FR-09 is PARTIAL. CLI success covers descriptors, not runtime execution readiness.
 
 Resource maxima not specified by the design use the conservative F0 bounds in
@@ -62,3 +62,16 @@ examples/f1-policy.json is a valid offline policy example with an empty key list
 It deliberately grants no usable client credential. It does not start a mock or
 provide a running inference gateway. Runtime keys and peppers are host-supplied;
 there is no default admin or provider secret.
+
+
+## F2 provider execution
+
+Set each OpenAI deployment's `openai_output_cap_field` to `max_completion_tokens`
+or `max_tokens` according to its verified model contract. The field is reserved
+for OpenAI deployments. A provider credential reference uses exactly one
+`env` or `file` member. BuildExecution validates the origin and binds it to the
+deployment. Config validation stays offline and does not resolve credentials.
+
+OpenAI uses an HTTPS root origin such as `https://api.openai.com`. Ollama and
+mock accept an explicitly allowed loopback literal/port. Adapter paths are fixed.
+See [execution](execution.md) for TLS, pooling and credential file constraints.
